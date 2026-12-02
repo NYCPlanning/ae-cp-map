@@ -18,16 +18,11 @@ import {
   useSearchParams,
 } from "react-router";
 import {
-  Card,
-  CardBody,
-  ClipboardCheckIcon,
   DarkableIconProps,
   EducationIcon,
   Flex,
-  Heading,
   HealthIcon,
   HousingIcon,
-  Icon,
   InfrastructureIcon,
   ParksIcon,
   PeopleIcon,
@@ -38,32 +33,24 @@ import {
   TabPanels,
   Tabs,
   Text,
-  Tooltip,
   TransportationIcon,
-  VStack,
 } from "@nycplanning/streetscape";
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
-import { analytics } from "~/utils/analytics";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
+import { FacilitiesResults } from "~/components/ResultsPanel/FacilitiesResults";
 export const urlPaths = [
   "capital-projects",
   "community-board-budget-requests",
   "facilities",
 ];
 import { ExportDataModal } from "../components/ExportDataModal";
-import { NoResultsWarning } from "~/components/NoResultsWarning";
 import { env } from "~/utils/env";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { SelectedLocations } from "~/components/SelectedLocations";
 import { useStore } from "~/store";
-import { FacilityListItemSkeleton } from "~/components/Skeletons/FacilityListItemSkeleton";
-import { Tag } from "@chakra-ui/react";
-import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
-
-const { stateOfGoodRepair } = env;
 
 export const policyAreaIcons: Record<
   number,
@@ -462,98 +449,13 @@ export default function ResultsPanel() {
             />
           </TabPanel>
           <TabPanel padding={0}>
-            <VStack align={"start"}>
-              {facilities.length === 0 ? (
-                <NoResultsWarning />
-              ) : (
-                facilities.map((facility, index) => {
-                  if (isNavigating)
-                    return (
-                      <FacilityListItemSkeleton key={`facility${index}`} />
-                    );
-                  Icon;
-                  return (
-                    <Card
-                      key={facility.id}
-                      backgroundColor={
-                        facility.id === hoveredOverItem ? "gray.100" : "gray.50"
-                      }
-                      variant={"calm"}
-                      direction={"row"}
-                      width={"100%"}
-                      justifyContent={"space-between"}
-                      _hover={{
-                        cursor: "pointer",
-                        backgroundColor: "gray.100",
-                      }}
-                      onMouseOver={() => {
-                        setHoveredOverItem(`${facility.id}`);
-                      }}
-                      onMouseLeave={() => {
-                        setHoveredOverItem(null);
-                      }}
-                      onClick={() => {
-                        navigate({
-                          search: `?${searchParams.toString()}`,
-                          pathname: `facilities/${facility.id}`,
-                        });
-                        analytics({
-                          category: "Facilities",
-                          action: "Click",
-                          pathname: `facilities/${facility.id}`,
-                        });
-                      }}
-                    >
-                      <Flex direction={"row"}>
-                        <Flex
-                          marginX={1}
-                          marginY={1.5}
-                          w={2}
-                          h={2}
-                          bg={FACILITY_CATEGORY_ID_COLORS.get(
-                            facility.categoryId ? facility.categoryId : 1,
-                          )}
-                          borderRadius={"2px"}
-                        />
-                        <CardBody marginLeft={5} marginRight={6}>
-                          <Heading fontSize={"sm"} fontWeight={"bold"}>
-                            {facility.name}
-                          </Heading>
-                          <Text fontSize={"xs"}>
-                            {
-                              agencies.find(
-                                (agency) =>
-                                  agency.initials ===
-                                  facility.oversightAgencyInitials,
-                              )?.name
-                            }
-                          </Text>
-                        </CardBody>
-                      </Flex>
-                      {stateOfGoodRepair === "ON" && facility.hasSogrData ? (
-                        <Tooltip
-                          offset={[-40, 10]}
-                          hasArrow
-                          placement="top"
-                          maxWidth={"15rem"}
-                          label="State of Good Repair (SGR) score is available. This facility has been assessed and graded to reflect physical condition."
-                        >
-                          <Tag
-                            backgroundColor={"cherrybl.50"}
-                            textColor={"cherrybl.800"}
-                            variant={"gradeA"}
-                            size={"gradesDescription"}
-                          >
-                            <ClipboardCheckIcon boxSize={3} marginRight={1} />
-                            Graded
-                          </Tag>
-                        </Tooltip>
-                      ) : null}
-                    </Card>
-                  );
-                })
-              )}
-            </VStack>
+            <FacilitiesResults
+              agencies={agencies}
+              facilities={facilities}
+              hoveredOverItem={hoveredOverItem}
+              isNavigating={isNavigating}
+              setHoveredOverItem={setHoveredOverItem}
+            />
           </TabPanel>
         </TabPanels>
       </Tabs>
