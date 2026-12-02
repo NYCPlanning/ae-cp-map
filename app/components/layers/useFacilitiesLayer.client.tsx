@@ -1,5 +1,4 @@
 import { MVTLayer } from "@deck.gl/geo-layers";
-import { useState } from "react";
 import { env } from "~/utils/env";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { DataFilterExtension, MaskExtension } from "@deck.gl/extensions";
@@ -32,11 +31,18 @@ export interface FacilityProperties {
   overseeingAgencyInitials: string;
 }
 
-export function useFacilitiesLayer({ visible }: { visible: boolean }) {
+export function useFacilitiesLayer({
+  visible,
+  hoveredFacility,
+  setHoveredFacility,
+}: {
+  visible: boolean;
+  hoveredFacility: string | null;
+  setHoveredFacility: (facilityId: string | null) => void;
+}) {
   const { facilityId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [hoveredFacility, setHoveredFacility] = useState<string | null>();
   const isMobile = useMediaQuery("(max-width: 767px)")[0];
 
   const boundaryType = searchParams.get("boundaryType") as BoundaryType;

@@ -94,7 +94,11 @@ export function Atlas({
   const communityBoardBudgetRequestGeoJsonLayer =
     useCommunityBoardBudgetRequestsGeoJsonLayer();
 
-  const facilitiesLayer = useFacilitiesLayer({ visible: showFacilities });
+  const facilitiesLayer = useFacilitiesLayer({
+    visible: showFacilities,
+    hoveredFacility: hoveredOverItem,
+    setHoveredFacility: setHoveredOverItem,
+  });
   const facilitiesGeoJsonLayer = useFacilitiesGeoJsonLayer();
   const housingGrowthLayer = useHousingGrowthLayer();
   const communityDistrictsLayer = useCommunityDistrictsLayer({ clearCombobox });
