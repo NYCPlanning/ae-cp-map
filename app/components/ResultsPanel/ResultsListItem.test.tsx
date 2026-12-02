@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { ResultsListItem } from "./ResultsListItem";
 
 const { setHoveredOverItemMock } = vi.hoisted(() => ({
@@ -26,12 +27,23 @@ describe("ResultsListItem", () => {
 
   it("updates shared hover state when hovered and unhovered", async () => {
     render(
-      <ResultsListItem itemId="capital-project-1" onClick={vi.fn()}>
-        Test result
-      </ResultsListItem>,
+      <MemoryRouter>
+        <ResultsListItem
+          itemId="capital-project-1"
+          onClick={vi.fn()}
+          to="/capital-projects/test"
+        >
+          Test result
+        </ResultsListItem>
+      </MemoryRouter>,
     );
 
     const result = screen.getByText("Test result");
+    const resultLink = screen.getByRole("link", { name: "Test result" });
+
+    expect(resultLink).toHaveAttribute("href", "/capital-projects/test");
+    await userEvent.tab();
+    expect(resultLink).toHaveFocus();
 
     await userEvent.hover(result);
     expect(setHoveredOverItemMock).toHaveBeenCalledWith("capital-project-1");

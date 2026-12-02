@@ -8,7 +8,7 @@ import {
   Text,
   VStack,
 } from "@nycplanning/streetscape";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { CommunityBoardBudgetRequestListItemSkeleton } from "~/components/Skeletons";
 import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { CommunityBoardBudgetRequestPage } from "~/gen";
@@ -26,7 +26,6 @@ export function BudgetRequestsResults({
   isNavigating,
   policyAreaIcons,
 }: BudgetRequestsResultsProps) {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   return (
@@ -50,11 +49,11 @@ export function BudgetRequestsResults({
             <ResultsListItem
               key={budgetRequest.id}
               itemId={budgetRequest.id}
+              to={{
+                search: `?${searchParams.toString()}`,
+                pathname: `/community-board-budget-requests/${budgetRequest.id}`,
+              }}
               onClick={() => {
-                navigate({
-                  search: `?${searchParams.toString()}`,
-                  pathname: `community-board-budget-requests/${budgetRequest.id}`,
-                });
                 analytics({
                   category: "Community Board Budget Requests",
                   action: "Click",

@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import type { DarkableIconProps } from "@nycplanning/streetscape";
 import type { CommunityBoardBudgetRequestPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { BudgetRequestsResults } from "./BudgetRequestsResults";
 
-const { navigateMock, setHoveredOverItemMock } = vi.hoisted(() => ({
-  navigateMock: vi.fn(),
+const { setHoveredOverItemMock } = vi.hoisted(() => ({
   setHoveredOverItemMock: vi.fn(),
 }));
 
@@ -16,7 +16,6 @@ vi.mock("react-router", async () => {
 
   return {
     ...mod,
-    useNavigate: () => navigateMock,
     useSearchParams: () => [new URLSearchParams("from=map"), vi.fn()],
     useOutletContext: () => ({
       hoveredOverItem: null,
@@ -48,11 +47,13 @@ const policyAreaIcons: Record<
 
 function renderResults(budgetRequests: BudgetRequest[] = [budgetRequest]) {
   return render(
-    <BudgetRequestsResults
-      budgetRequests={budgetRequests}
-      isNavigating={false}
-      policyAreaIcons={policyAreaIcons}
-    />,
+    <MemoryRouter>
+      <BudgetRequestsResults
+        budgetRequests={budgetRequests}
+        isNavigating={false}
+        policyAreaIcons={policyAreaIcons}
+      />
+    </MemoryRouter>,
   );
 }
 
@@ -73,15 +74,18 @@ describe("BudgetRequestsResults", () => {
     expect(screen.getByText("Test budget request")).toBeInTheDocument();
   });
 
-  it("calls navigate and records analytics when clicked", async () => {
+  it("renders a budget request link and records analytics when clicked", async () => {
     renderResults();
 
-    await userEvent.click(screen.getByText("Test budget request"));
-
-    expect(navigateMock).toHaveBeenCalledWith({
-      search: "?from=map",
-      pathname: "community-board-budget-requests/CB01",
+    const budgetRequestLink = screen.getByRole("link", {
+      name: /Test budget request/,
     });
+
+    expect(budgetRequestLink).toHaveAttribute(
+      "href",
+      "/community-board-budget-requests/CB01?from=map",
+    );
+    await userEvent.click(budgetRequestLink);
     expect(analytics).toHaveBeenCalledWith({
       category: "Community Board Budget Requests",
       action: "Click",

@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import type { Agency, FacilityPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { FacilitiesResults } from "./FacilitiesResults";
 
-const { navigateMock, setHoveredOverItemMock } = vi.hoisted(() => ({
-  navigateMock: vi.fn(),
+const { setHoveredOverItemMock } = vi.hoisted(() => ({
   setHoveredOverItemMock: vi.fn(),
 }));
 
@@ -15,7 +15,6 @@ vi.mock("react-router", async () => {
 
   return {
     ...mod,
-    useNavigate: () => navigateMock,
     useSearchParams: () => [new URLSearchParams("from=map"), vi.fn()],
     useOutletContext: () => ({
       hoveredOverItem: null,
@@ -48,11 +47,13 @@ const agencies: Agency[] = [
 
 function renderResults(facilities: Facility[] = [facility]) {
   return render(
-    <FacilitiesResults
-      agencies={agencies}
-      facilities={facilities}
-      isNavigating={false}
-    />,
+    <MemoryRouter>
+      <FacilitiesResults
+        agencies={agencies}
+        facilities={facilities}
+        isNavigating={false}
+      />
+    </MemoryRouter>,
   );
 }
 
@@ -74,15 +75,13 @@ describe("FacilitiesResults", () => {
     expect(screen.getByText("Test Agency")).toBeInTheDocument();
   });
 
-  it("calls navigate and records analytics when clicked", async () => {
+  it("renders a facility link and records analytics when clicked", async () => {
     renderResults();
 
-    await userEvent.click(screen.getByText("Test facility"));
+    const facilityLink = screen.getByRole("link", { name: /Test facility/ });
 
-    expect(navigateMock).toHaveBeenCalledWith({
-      search: "?from=map",
-      pathname: "facilities/F01",
-    });
+    expect(facilityLink).toHaveAttribute("href", "/facilities/F01?from=map");
+    await userEvent.click(facilityLink);
     expect(analytics).toHaveBeenCalledWith({
       category: "Facilities",
       action: "Click",

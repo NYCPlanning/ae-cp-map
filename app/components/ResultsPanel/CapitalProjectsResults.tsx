@@ -6,7 +6,7 @@ import {
   Text,
   VStack,
 } from "@nycplanning/streetscape";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { CapitalProjectListItemSkeleton } from "~/components/Skeletons";
 import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { Agency, CapitalProject } from "~/gen";
@@ -25,7 +25,6 @@ export function CapitalProjectsResults({
   capitalProjects,
   isNavigating,
 }: CapitalProjectsResultsProps) {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   return (
@@ -42,11 +41,11 @@ export function CapitalProjectsResults({
             <ResultsListItem
               key={`${capitalProject.managingCode}${capitalProject.id}`}
               itemId={`${capitalProject.managingCode}${capitalProject.id}`}
+              to={{
+                search: `?${searchParams.toString()}`,
+                pathname: `/capital-projects/${capitalProject.managingCode}/${capitalProject.id}`,
+              }}
               onClick={() => {
-                navigate({
-                  search: `?${searchParams.toString()}`,
-                  pathname: `capital-projects/${capitalProject.managingCode}/${capitalProject.id}`,
-                });
                 analytics({
                   category: "Capital Project",
                   action: "Click",

@@ -8,7 +8,7 @@ import {
   VStack,
 } from "@nycplanning/streetscape";
 import { Tag } from "@chakra-ui/react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { FacilityListItemSkeleton } from "~/components/Skeletons/FacilityListItemSkeleton";
 import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { Agency, FacilityPage } from "~/gen";
@@ -30,7 +30,6 @@ export function FacilitiesResults({
   facilities,
   isNavigating,
 }: FacilitiesResultsProps) {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   return (
@@ -45,11 +44,11 @@ export function FacilitiesResults({
             <ResultsListItem
               key={facility.id}
               itemId={facility.id}
+              to={{
+                search: `?${searchParams.toString()}`,
+                pathname: `/facilities/${facility.id}`,
+              }}
               onClick={() => {
-                navigate({
-                  search: `?${searchParams.toString()}`,
-                  pathname: `facilities/${facility.id}`,
-                });
                 analytics({
                   category: "Facilities",
                   action: "Click",
