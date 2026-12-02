@@ -384,12 +384,9 @@ export default function ResultsPanel() {
         ? null
         : [`${boroughId}${boundaryId}`];
 
-  const { hoveredOverItem, setHoveredOverItem, clearRadiusFilter } =
-    useOutletContext<{
-      hoveredOverItem: string;
-      setHoveredOverItem: (v: string | null) => void;
-      clearRadiusFilter: () => void;
-    }>();
+  const { clearRadiusFilter } = useOutletContext<{
+    clearRadiusFilter: () => void;
+  }>();
 
   const boroughIds = searchParams.get("boroughIds");
   const radiusParam = searchParams.get("radius");
@@ -434,27 +431,21 @@ export default function ResultsPanel() {
             <CapitalProjectsResults
               agencies={agencies}
               capitalProjects={capitalProjects}
-              hoveredOverItem={hoveredOverItem}
               isNavigating={isNavigating}
-              setHoveredOverItem={setHoveredOverItem}
             />
           </TabPanel>
           <TabPanel padding={0}>
             <BudgetRequestsResults
               budgetRequests={communityBoardBudgetRequests}
-              hoveredOverItem={hoveredOverItem}
               isNavigating={isNavigating}
               policyAreaIcons={policyAreaIcons}
-              setHoveredOverItem={setHoveredOverItem}
             />
           </TabPanel>
           <TabPanel padding={0}>
             <FacilitiesResults
               agencies={agencies}
               facilities={facilities}
-              hoveredOverItem={hoveredOverItem}
               isNavigating={isNavigating}
-              setHoveredOverItem={setHoveredOverItem}
             />
           </TabPanel>
         </TabPanels>

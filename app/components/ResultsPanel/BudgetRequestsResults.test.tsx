@@ -5,8 +5,9 @@ import type { CommunityBoardBudgetRequestPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { BudgetRequestsResults } from "./BudgetRequestsResults";
 
-const { navigateMock } = vi.hoisted(() => ({
+const { navigateMock, setHoveredOverItemMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
+  setHoveredOverItemMock: vi.fn(),
 }));
 
 vi.mock("react-router", async () => {
@@ -17,6 +18,10 @@ vi.mock("react-router", async () => {
     ...mod,
     useNavigate: () => navigateMock,
     useSearchParams: () => [new URLSearchParams("from=map"), vi.fn()],
+    useOutletContext: () => ({
+      hoveredOverItem: null,
+      setHoveredOverItem: setHoveredOverItemMock,
+    }),
   };
 });
 
@@ -45,10 +50,8 @@ function renderResults(budgetRequests: BudgetRequest[] = [budgetRequest]) {
   return render(
     <BudgetRequestsResults
       budgetRequests={budgetRequests}
-      hoveredOverItem=""
       isNavigating={false}
       policyAreaIcons={policyAreaIcons}
-      setHoveredOverItem={vi.fn()}
     />,
   );
 }

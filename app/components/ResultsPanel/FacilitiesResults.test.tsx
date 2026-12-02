@@ -4,8 +4,9 @@ import type { Agency, FacilityPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { FacilitiesResults } from "./FacilitiesResults";
 
-const { navigateMock } = vi.hoisted(() => ({
+const { navigateMock, setHoveredOverItemMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
+  setHoveredOverItemMock: vi.fn(),
 }));
 
 vi.mock("react-router", async () => {
@@ -16,6 +17,10 @@ vi.mock("react-router", async () => {
     ...mod,
     useNavigate: () => navigateMock,
     useSearchParams: () => [new URLSearchParams("from=map"), vi.fn()],
+    useOutletContext: () => ({
+      hoveredOverItem: null,
+      setHoveredOverItem: setHoveredOverItemMock,
+    }),
   };
 });
 
@@ -46,9 +51,7 @@ function renderResults(facilities: Facility[] = [facility]) {
     <FacilitiesResults
       agencies={agencies}
       facilities={facilities}
-      hoveredOverItem=""
       isNavigating={false}
-      setHoveredOverItem={vi.fn()}
     />,
   );
 }

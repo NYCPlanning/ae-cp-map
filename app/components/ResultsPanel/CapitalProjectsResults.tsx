@@ -1,5 +1,4 @@
 import {
-  Card,
   CardBody,
   ChevronRightIcon,
   Flex,
@@ -13,21 +12,18 @@ import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { Agency, CapitalProject } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { formatFiscalYearRange } from "~/utils/utils";
+import { ResultsListItem } from "./ResultsListItem";
 
 type CapitalProjectsResultsProps = {
   agencies: Agency[];
   capitalProjects: CapitalProject[];
-  hoveredOverItem: string;
   isNavigating: boolean;
-  setHoveredOverItem: (value: string | null) => void;
 };
 
 export function CapitalProjectsResults({
   agencies,
   capitalProjects,
-  hoveredOverItem,
   isNavigating,
-  setHoveredOverItem,
 }: CapitalProjectsResultsProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -43,30 +39,9 @@ export function CapitalProjectsResults({
               <CapitalProjectListItemSkeleton key={`capitalproject${index}`} />
             );
           return (
-            <Card
+            <ResultsListItem
               key={`${capitalProject.managingCode}${capitalProject.id}`}
-              backgroundColor={
-                `${capitalProject.managingCode}${capitalProject.id}` ===
-                hoveredOverItem
-                  ? "gray.100"
-                  : "gray.50"
-              }
-              variant={"calm"}
-              direction={"row"}
-              width={"100%"}
-              justifyContent={"space-between"}
-              _hover={{
-                cursor: "pointer",
-                backgroundColor: "gray.100",
-              }}
-              onMouseOver={() => {
-                setHoveredOverItem(
-                  `${capitalProject.managingCode}${capitalProject.id}`,
-                );
-              }}
-              onMouseLeave={() => {
-                setHoveredOverItem(null);
-              }}
+              itemId={`${capitalProject.managingCode}${capitalProject.id}`}
               onClick={() => {
                 navigate({
                   search: `?${searchParams.toString()}`,
@@ -106,7 +81,7 @@ export function CapitalProjectsResults({
                 </Text>
               </CardBody>
               <ChevronRightIcon boxSize={6} marginY={"auto"} />
-            </Card>
+            </ResultsListItem>
           );
         })
       )}

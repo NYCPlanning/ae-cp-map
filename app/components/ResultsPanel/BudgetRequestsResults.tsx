@@ -1,5 +1,4 @@
 import {
-  Card,
   CardBody,
   ChevronRightIcon,
   DarkableIconProps,
@@ -14,21 +13,18 @@ import { CommunityBoardBudgetRequestListItemSkeleton } from "~/components/Skelet
 import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { CommunityBoardBudgetRequestPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
+import { ResultsListItem } from "./ResultsListItem";
 
 type BudgetRequestsResultsProps = {
   budgetRequests: CommunityBoardBudgetRequestPage["communityBoardBudgetRequests"];
-  hoveredOverItem: string;
   isNavigating: boolean;
   policyAreaIcons: Record<number, (props: DarkableIconProps) => JSX.Element>;
-  setHoveredOverItem: (value: string | null) => void;
 };
 
 export function BudgetRequestsResults({
   budgetRequests,
-  hoveredOverItem,
   isNavigating,
   policyAreaIcons,
-  setHoveredOverItem,
 }: BudgetRequestsResultsProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -51,25 +47,9 @@ export function BudgetRequestsResults({
               ? policyAreaIcons[budgetRequest.cbbrPolicyAreaId]
               : Icon;
           return (
-            <Card
+            <ResultsListItem
               key={budgetRequest.id}
-              backgroundColor={
-                budgetRequest.id === hoveredOverItem ? "gray.100" : "gray.50"
-              }
-              variant={"calm"}
-              direction={"row"}
-              width={"100%"}
-              justifyContent={"space-between"}
-              _hover={{
-                cursor: "pointer",
-                backgroundColor: "gray.100",
-              }}
-              onMouseOver={() => {
-                setHoveredOverItem(`${budgetRequest.id}`);
-              }}
-              onMouseLeave={() => {
-                setHoveredOverItem(null);
-              }}
+              itemId={budgetRequest.id}
               onClick={() => {
                 navigate({
                   search: `?${searchParams.toString()}`,
@@ -96,7 +76,7 @@ export function BudgetRequestsResults({
                 </CardBody>
               </Flex>
               <ChevronRightIcon boxSize={6} marginY={"auto"} />
-            </Card>
+            </ResultsListItem>
           );
         })
       )}

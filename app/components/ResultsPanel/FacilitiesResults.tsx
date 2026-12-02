@@ -1,5 +1,4 @@
 import {
-  Card,
   CardBody,
   ClipboardCheckIcon,
   Flex,
@@ -16,23 +15,20 @@ import type { Agency, FacilityPage } from "~/gen";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
 import { env } from "~/utils/env";
 import { analytics } from "~/utils/analytics";
+import { ResultsListItem } from "./ResultsListItem";
 
 const { stateOfGoodRepair } = env;
 
 type FacilitiesResultsProps = {
   agencies: Agency[];
   facilities: FacilityPage["facilities"];
-  hoveredOverItem: string;
   isNavigating: boolean;
-  setHoveredOverItem: (value: string | null) => void;
 };
 
 export function FacilitiesResults({
   agencies,
   facilities,
-  hoveredOverItem,
   isNavigating,
-  setHoveredOverItem,
 }: FacilitiesResultsProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -46,25 +42,9 @@ export function FacilitiesResults({
           if (isNavigating)
             return <FacilityListItemSkeleton key={`facility${index}`} />;
           return (
-            <Card
+            <ResultsListItem
               key={facility.id}
-              backgroundColor={
-                facility.id === hoveredOverItem ? "gray.100" : "gray.50"
-              }
-              variant={"calm"}
-              direction={"row"}
-              width={"100%"}
-              justifyContent={"space-between"}
-              _hover={{
-                cursor: "pointer",
-                backgroundColor: "gray.100",
-              }}
-              onMouseOver={() => {
-                setHoveredOverItem(`${facility.id}`);
-              }}
-              onMouseLeave={() => {
-                setHoveredOverItem(null);
-              }}
+              itemId={facility.id}
               onClick={() => {
                 navigate({
                   search: `?${searchParams.toString()}`,
@@ -121,7 +101,7 @@ export function FacilitiesResults({
                   </Tag>
                 </Tooltip>
               ) : null}
-            </Card>
+            </ResultsListItem>
           );
         })
       )}
