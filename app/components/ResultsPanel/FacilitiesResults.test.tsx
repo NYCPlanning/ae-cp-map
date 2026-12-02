@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import type { Agency, FacilityPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
 import { FacilitiesResults } from "./FacilitiesResults";
@@ -70,10 +71,10 @@ describe("FacilitiesResults", () => {
     expect(screen.getByText("Test Agency")).toBeInTheDocument();
   });
 
-  it("calls navigate and records analytics when clicked", () => {
+  it("calls navigate and records analytics when clicked", async () => {
     renderResults();
 
-    fireEvent.click(screen.getByText("Test facility"));
+    await userEvent.click(screen.getByText("Test facility"));
 
     expect(navigateMock).toHaveBeenCalledWith({
       search: "?from=map",

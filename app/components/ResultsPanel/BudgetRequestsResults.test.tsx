@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import type { DarkableIconProps } from "@nycplanning/streetscape";
 import type { CommunityBoardBudgetRequestPage } from "~/gen";
 import { analytics } from "~/utils/analytics";
@@ -69,10 +70,10 @@ describe("BudgetRequestsResults", () => {
     expect(screen.getByText("Test budget request")).toBeInTheDocument();
   });
 
-  it("calls navigate and records analytics when clicked", () => {
+  it("calls navigate and records analytics when clicked", async () => {
     renderResults();
 
-    fireEvent.click(screen.getByText("Test budget request"));
+    await userEvent.click(screen.getByText("Test budget request"));
 
     expect(navigateMock).toHaveBeenCalledWith({
       search: "?from=map",
