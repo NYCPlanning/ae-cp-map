@@ -3,9 +3,10 @@ import {
   ClipboardCheckIcon,
   Flex,
   Heading,
+  ListItem,
   Text,
   Tooltip,
-  VStack,
+  UnorderedList,
 } from "@nycplanning/streetscape";
 import { Tag } from "@chakra-ui/react";
 import { useSearchParams } from "react-router";
@@ -32,17 +33,28 @@ export function FacilitiesResults({
 }: FacilitiesResultsProps) {
   const [searchParams] = useSearchParams();
 
-  return (
-    <VStack align={"start"}>
-      {facilities.length === 0 ? (
-        <NoResultsWarning />
-      ) : (
-        facilities.map((facility, index) => {
-          if (isNavigating)
-            return <FacilityListItemSkeleton key={`facility${index}`} />;
+  return facilities.length === 0 ? (
+    <NoResultsWarning />
+  ) : (
+    <UnorderedList
+      listStyleType="none"
+      padding={0}
+      margin={0}
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      gap={2}
+    >
+      {facilities.map((facility, index) => {
+        if (isNavigating)
           return (
+            <ListItem key={`facility${index}`} width="100%">
+              <FacilityListItemSkeleton />
+            </ListItem>
+          );
+        return (
+          <ListItem key={facility.id} width="100%">
             <ResultsListItem
-              key={facility.id}
               itemId={facility.id}
               to={{
                 search: `?${searchParams.toString()}`,
@@ -101,9 +113,9 @@ export function FacilitiesResults({
                 </Tooltip>
               ) : null}
             </ResultsListItem>
-          );
-        })
-      )}
-    </VStack>
+          </ListItem>
+        );
+      })}
+    </UnorderedList>
   );
 }

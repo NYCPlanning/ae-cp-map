@@ -5,8 +5,9 @@ import {
   Flex,
   Heading,
   Icon,
+  ListItem,
   Text,
-  VStack,
+  UnorderedList,
 } from "@nycplanning/streetscape";
 import { useSearchParams } from "react-router";
 import { CommunityBoardBudgetRequestListItemSkeleton } from "~/components/Skeletons";
@@ -28,26 +29,33 @@ export function BudgetRequestsResults({
 }: BudgetRequestsResultsProps) {
   const [searchParams] = useSearchParams();
 
-  return (
-    <VStack align={"start"}>
-      {budgetRequests.length === 0 ? (
-        <NoResultsWarning />
-      ) : (
-        budgetRequests.map((budgetRequest, index) => {
-          if (isNavigating)
-            return (
-              <CommunityBoardBudgetRequestListItemSkeleton
-                key={`cbbr${index}`}
-              />
-            );
-
-          const PolicyAreaIcon =
-            budgetRequest.cbbrPolicyAreaId in policyAreaIcons
-              ? policyAreaIcons[budgetRequest.cbbrPolicyAreaId]
-              : Icon;
+  return budgetRequests.length === 0 ? (
+    <NoResultsWarning />
+  ) : (
+    <UnorderedList
+      listStyleType="none"
+      padding={0}
+      margin={0}
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      gap={2}
+    >
+      {budgetRequests.map((budgetRequest, index) => {
+        if (isNavigating)
           return (
+            <ListItem key={`cbbr${index}`} width="100%">
+              <CommunityBoardBudgetRequestListItemSkeleton />
+            </ListItem>
+          );
+
+        const PolicyAreaIcon =
+          budgetRequest.cbbrPolicyAreaId in policyAreaIcons
+            ? policyAreaIcons[budgetRequest.cbbrPolicyAreaId]
+            : Icon;
+        return (
+          <ListItem key={budgetRequest.id} width="100%">
             <ResultsListItem
-              key={budgetRequest.id}
               itemId={budgetRequest.id}
               to={{
                 search: `?${searchParams.toString()}`,
@@ -76,9 +84,9 @@ export function BudgetRequestsResults({
               </Flex>
               <ChevronRightIcon boxSize={6} marginY={"auto"} />
             </ResultsListItem>
-          );
-        })
-      )}
-    </VStack>
+          </ListItem>
+        );
+      })}
+    </UnorderedList>
   );
 }

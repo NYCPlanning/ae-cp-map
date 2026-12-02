@@ -3,8 +3,9 @@ import {
   ChevronRightIcon,
   Flex,
   Heading,
+  ListItem,
   Text,
-  VStack,
+  UnorderedList,
 } from "@nycplanning/streetscape";
 import { useSearchParams } from "react-router";
 import { CapitalProjectListItemSkeleton } from "~/components/Skeletons";
@@ -27,20 +28,31 @@ export function CapitalProjectsResults({
 }: CapitalProjectsResultsProps) {
   const [searchParams] = useSearchParams();
 
-  return (
-    <VStack align={"start"}>
-      {capitalProjects.length === 0 ? (
-        <NoResultsWarning />
-      ) : (
-        capitalProjects.map((capitalProject, index) => {
-          if (isNavigating)
-            return (
-              <CapitalProjectListItemSkeleton key={`capitalproject${index}`} />
-            );
+  return capitalProjects.length === 0 ? (
+    <NoResultsWarning />
+  ) : (
+    <UnorderedList
+      listStyleType="none"
+      padding={0}
+      margin={0}
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      gap={2}
+    >
+      {capitalProjects.map((capitalProject, index) => {
+        const itemId = `${capitalProject.managingCode}${capitalProject.id}`;
+
+        if (isNavigating)
           return (
+            <ListItem key={`capitalproject${index}`} width="100%">
+              <CapitalProjectListItemSkeleton />
+            </ListItem>
+          );
+        return (
+          <ListItem key={itemId} width="100%">
             <ResultsListItem
-              key={`${capitalProject.managingCode}${capitalProject.id}`}
-              itemId={`${capitalProject.managingCode}${capitalProject.id}`}
+              itemId={itemId}
               to={{
                 search: `?${searchParams.toString()}`,
                 pathname: `/capital-projects/${capitalProject.managingCode}/${capitalProject.id}`,
@@ -81,9 +93,9 @@ export function CapitalProjectsResults({
               </CardBody>
               <ChevronRightIcon boxSize={6} marginY={"auto"} />
             </ResultsListItem>
-          );
-        })
-      )}
-    </VStack>
+          </ListItem>
+        );
+      })}
+    </UnorderedList>
   );
 }
