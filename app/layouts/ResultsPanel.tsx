@@ -46,12 +46,9 @@ import {
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
 import { analytics } from "~/utils/analytics";
-import { formatFiscalYearRange } from "~/utils/utils";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
-import {
-  CapitalProjectListItemSkeleton,
-  CommunityBoardBudgetRequestListItemSkeleton,
-} from "~/components/Skeletons";
+import { CommunityBoardBudgetRequestListItemSkeleton } from "~/components/Skeletons";
+import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 export const urlPaths = [
   "capital-projects",
   "community-board-budget-requests",
@@ -448,87 +445,13 @@ export default function ResultsPanel() {
 
         <TabPanels>
           <TabPanel padding={0}>
-            <VStack align={"start"}>
-              {capitalProjects.length === 0 ? (
-                <NoResultsWarning />
-              ) : (
-                capitalProjects.map((capitalProject, index) => {
-                  if (isNavigating)
-                    return (
-                      <CapitalProjectListItemSkeleton
-                        key={`capitalproject${index}`}
-                      />
-                    );
-                  return (
-                    <Card
-                      key={`${capitalProject.managingCode}${capitalProject.id}`}
-                      backgroundColor={
-                        `${capitalProject.managingCode}${capitalProject.id}` ===
-                        hoveredOverItem
-                          ? "gray.100"
-                          : "gray.50"
-                      }
-                      variant={"calm"}
-                      direction={"row"}
-                      width={"100%"}
-                      justifyContent={"space-between"}
-                      _hover={{
-                        cursor: "pointer",
-                        backgroundColor: "gray.100",
-                      }}
-                      onMouseOver={() => {
-                        setHoveredOverItem(
-                          `${capitalProject.managingCode}${capitalProject.id}`,
-                        );
-                      }}
-                      onMouseLeave={() => {
-                        setHoveredOverItem(null);
-                      }}
-                      onClick={() => {
-                        navigate({
-                          search: `?${searchParams.toString()}`,
-                          pathname: `capital-projects/${capitalProject.managingCode}/${capitalProject.id}`,
-                        });
-                        analytics({
-                          category: "Capital Project",
-                          action: "Click",
-                          name: `capital-projects/${capitalProject.managingCode}/${capitalProject.id}`,
-                        });
-                      }}
-                    >
-                      <CardBody
-                        marginRight={6}
-                        width={"100%"}
-                        display={"flex"}
-                        justifyContent={"space-between"}
-                      >
-                        <Flex direction={"column"} marginRight={2}>
-                          <Heading fontSize={"sm"} fontWeight={"bold"}>
-                            {capitalProject.description}
-                          </Heading>
-                          <Text fontSize={"xs"}>
-                            {
-                              agencies.find(
-                                (agency) =>
-                                  agency.initials ===
-                                  capitalProject.managingAgency,
-                              )?.name
-                            }
-                          </Text>
-                        </Flex>
-                        <Text fontSize={"xs"} textAlign={"right"}>
-                          {formatFiscalYearRange(
-                            new Date(capitalProject.minDate),
-                            new Date(capitalProject.maxDate),
-                          )}
-                        </Text>
-                      </CardBody>
-                      <ChevronRightIcon boxSize={6} marginY={"auto"} />
-                    </Card>
-                  );
-                })
-              )}
-            </VStack>
+            <CapitalProjectsResults
+              agencies={agencies}
+              capitalProjects={capitalProjects}
+              hoveredOverItem={hoveredOverItem}
+              isNavigating={isNavigating}
+              setHoveredOverItem={setHoveredOverItem}
+            />
           </TabPanel>
           <TabPanel padding={0}>
             <VStack align={"start"}>
