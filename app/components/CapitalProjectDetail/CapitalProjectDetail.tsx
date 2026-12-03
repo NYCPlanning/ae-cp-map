@@ -59,7 +59,7 @@ export const CapitalProjectDetail = ({
           }}
           onClick={onNavigationClick}
         />
-        <Heading color="gray.600" fontWeight={"bold"} fontSize={"md"}>
+        <Heading as="h2" color="gray.600" fontWeight={"bold"} fontSize={"md"}>
           {capitalProject.description}
         </Heading>
       </HStack>
@@ -106,13 +106,13 @@ export const CapitalProjectDetail = ({
         >
           <Box>
             <Text fontSize={"xs"}>Managing Agency</Text>
-            <Heading color="gray.600" fontWeight={"medium"} fontSize={"sm"}>
+            <Text color="gray.600" fontWeight={"medium"} fontSize={"sm"}>
               {
                 managingAgencies.find(
                   (agency) => agency.initials === capitalProject.managingAgency,
                 )?.name
               }
-            </Heading>
+            </Text>
           </Box>
           <Box
             display={"flex"}
@@ -122,20 +122,16 @@ export const CapitalProjectDetail = ({
           >
             <Box display={"flex"} flexDirection={"column"} textAlign={"left"}>
               <Text fontSize={"xs"}>Commitments</Text>
-              <Heading color="primary.600" fontWeight={"bold"} fontSize={"sm"}>
+              <Text color="primary.600" fontWeight={"bold"} fontSize={"sm"}>
                 {formatFiscalYearRange(
                   new Date(capitalProject.minDate),
                   new Date(capitalProject.maxDate),
                 )}
-              </Heading>
+              </Text>
             </Box>
             <Box display={"flex"} flexDirection={"column"} textAlign={"right"}>
               <Text fontSize={"xs"}>Total</Text>
-              <Heading
-                color="primary.500"
-                fontWeight={"medium"}
-                fontSize={"sm"}
-              >
+              <Text color="primary.500" fontWeight={"medium"} fontSize={"sm"}>
                 {numbro(capitalProject.commitmentsTotal)
                   .format({
                     average: true,
@@ -144,7 +140,7 @@ export const CapitalProjectDetail = ({
                     spaceSeparated: true,
                   })
                   .toUpperCase()}
-              </Heading>
+              </Text>
             </Box>
           </Box>
           <CapitalCommitmentsTimeline capitalCommitments={capitalCommitments} />
@@ -164,19 +160,19 @@ export const CapitalProjectDetail = ({
             sx={{ scrollbarWidth: "none" }}
           >
             <AccordionItem border={"none"}>
-              <AccordionButton p={0}>
-                <Heading
-                  flex="1"
-                  textAlign="left"
+              <Heading as="h3" m={0}>
+                <AccordionButton
+                  p={0}
                   fontSize="md"
                   fontWeight="bold"
                   lineHeight="32px"
-                  pb={0}
                 >
-                  Commitment Details
-                </Heading>
-                <AccordionIcon />
-              </AccordionButton>
+                  <Text as="span" flex="1" textAlign="left">
+                    Commitment Details
+                  </Text>
+                  <AccordionIcon />
+                </AccordionButton>
+              </Heading>
               <AccordionPanel px={0} pb={3}>
                 <CapitalCommitmentsTable
                   capitalCommitments={capitalCommitments}

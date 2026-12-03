@@ -746,19 +746,20 @@ export default function MapPage() {
             }}
           >
             <AccordionItem borderTop={"none"} borderBottom={"none"}>
-              <AccordionButton p={0}>
-                <Heading
-                  flex="1"
-                  textAlign="left"
+              <Heading as="h2" m={0}>
+                <AccordionButton
+                  p={0}
                   fontSize="md"
                   fontWeight="bold"
                   lineHeight="32px"
-                  pb={0}
+                  textAlign="left"
                 >
-                  Capital Planning Data
-                </Heading>
-                <AccordionIcon />
-              </AccordionButton>
+                  <Text as="span" flex="1" textAlign="left">
+                    Capital Planning Data
+                  </Text>
+                  <AccordionIcon />
+                </AccordionButton>
+              </Heading>
               <AccordionPanel px={0} pt={2} pb={0}>
                 <Box>
                   <Accordion

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { StreetscapeProvider } from "@nycplanning/streetscape";
 import { WelcomePanel } from "./WelcomePanel";
 
 const navigateMock = vi.fn();
@@ -11,24 +12,40 @@ vi.mock("react-router", async () => {
   return {
     ...mod,
     useNavigate: () => navigateMock,
+    useOutletContext: () => ({
+      isPanelOpen: true,
+      setIsPanelOpen: vi.fn(),
+    }),
   };
 });
 
+const renderWelcomePanel = () =>
+  render(
+    <StreetscapeProvider>
+      <WelcomePanel />
+    </StreetscapeProvider>,
+  );
+
 describe("WelcomePanel", () => {
   it("should contain a welcome heading", () => {
-    render(<WelcomePanel />);
+    renderWelcomePanel();
 
-    expect(screen.getByText(/Welcome/)).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Welcome" }),
+    ).toBeVisible();
   });
 
   it("should contain welcome content", () => {
-    render(<WelcomePanel />);
+    renderWelcomePanel();
 
     expect(
-      screen.getAllByText(/Capital Projects Portal/)[0],
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Learn how New York City invests in building a better future.",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText(/learn more about the capital planning/)[0],
+      screen.getByText(/designed to help users explore where and how/),
     ).toBeInTheDocument();
   });
 });

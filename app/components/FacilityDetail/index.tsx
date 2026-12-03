@@ -68,7 +68,12 @@ export function FacilityDetail({
         />
         {facility.alsoAtLocation.length > 0 ? (
           <VStack alignItems={"flex-start"} width="100%" gap={1}>
-            <Heading color="gray.600" fontWeight={"bold"} fontSize={"xl"}>
+            <Heading
+              as="h2"
+              color="gray.600"
+              fontWeight={"bold"}
+              fontSize={"xl"}
+            >
               {facility.name}
             </Heading>
             <Text>
@@ -77,7 +82,7 @@ export function FacilityDetail({
             </Text>
           </VStack>
         ) : (
-          <Heading color="gray.600" fontWeight={"bold"} fontSize={"xl"}>
+          <Heading as="h2" color="gray.600" fontWeight={"bold"} fontSize={"xl"}>
             {facility.name}
           </Heading>
         )}
@@ -166,7 +171,8 @@ export function FacilityDetail({
                         p={0}
                         _hover={{ backgroundColor: "gray.100" }}
                       >
-                        <Heading
+                        <Text
+                          as="span"
                           flex="1"
                           textAlign="left"
                           color={"primary.600"}
@@ -176,7 +182,7 @@ export function FacilityDetail({
                           paddingX={1}
                         >
                           See{isExpanded ? " Less" : " More"}
-                        </Heading>
+                        </Text>
                         <AccordionIcon />
                       </AccordionButton>
                       <AccordionPanel padding={0}>
@@ -360,23 +366,21 @@ export function FacilityDetail({
             marginTop={2}
             marginX={0}
           >
-            <AccordionButton
-              paddingY={0}
-              paddingX={3}
-              _hover={{ backgroundColor: "gray.100" }}
-            >
-              <Heading
-                flex="1"
-                textAlign="left"
+            <Heading as="h3" m={0} width="100%">
+              <AccordionButton
+                paddingY={0}
+                paddingX={3}
                 fontSize="xs"
                 fontWeight="bold"
                 lineHeight="32px"
-                paddingBottom={0}
+                _hover={{ backgroundColor: "gray.100" }}
               >
-                Source Data
-              </Heading>
-              <AccordionIcon />
-            </AccordionButton>
+                <Text as="span" flex="1" textAlign="left">
+                  Source Data
+                </Text>
+                <AccordionIcon />
+              </AccordionButton>
+            </Heading>
             <AccordionPanel
               paddingTop={0}
               paddingX={3}

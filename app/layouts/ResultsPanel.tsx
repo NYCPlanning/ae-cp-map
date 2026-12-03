@@ -503,7 +503,7 @@ export default function ResultsPanel() {
                         justifyContent={"space-between"}
                       >
                         <Flex direction={"column"} marginRight={2}>
-                          <Heading fontSize={"sm"} fontWeight={"bold"}>
+                          <Heading as="h3" fontSize={"sm"} fontWeight={"bold"}>
                             {capitalProject.description}
                           </Heading>
                           <Text fontSize={"xs"}>
@@ -584,7 +584,7 @@ export default function ResultsPanel() {
                       <Flex direction={"row"}>
                         <PolicyAreaIcon boxSize={10} />
                         <CardBody marginLeft={5} marginRight={6}>
-                          <Heading fontSize={"sm"} fontWeight={"bold"}>
+                          <Heading as="h3" fontSize={"sm"} fontWeight={"bold"}>
                             {budgetRequest.title}
                             {budgetRequest.isContinuedSupport ? "*" : ""}
                           </Heading>
@@ -657,7 +657,7 @@ export default function ResultsPanel() {
                           borderRadius={"2px"}
                         />
                         <CardBody marginLeft={5} marginRight={6}>
-                          <Heading fontSize={"sm"} fontWeight={"bold"}>
+                          <Heading as="h3" fontSize={"sm"} fontWeight={"bold"}>
                             {facility.name}
                           </Heading>
                           <Text fontSize={"xs"}>

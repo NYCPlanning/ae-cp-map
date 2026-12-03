@@ -183,7 +183,7 @@ export function SelectedLocations({
     >
       <Flex alignItems={"flex-start"} justify={"space-between"} height={"20px"}>
         <Box alignSelf={"center"}>
-          <Heading fontSize={"xs"} fontWeight={"bold"}>
+          <Heading as="h3" fontSize={"xs"} fontWeight={"bold"}>
             SELECTED LOCATIONS{" "}
             {tags !== null && tags.length >= 8 ? (
               <span style={{ fontWeight: 400 }}>(maximum 10)</span>

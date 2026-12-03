@@ -3,7 +3,7 @@ import {
   AccordionIcon,
   AccordionItem,
   AccordionPanel,
-  Heading,
+  Text,
 } from "@nycplanning/streetscape";
 import { AgencyDropdown, ProjectTypeDropdown } from "./DropdownControl";
 import { ProjectAmountMenu } from "./ProjectAmountMenu";
@@ -70,7 +70,8 @@ export const SearchByAttributeMenu = ({
         paddingX={3}
         onClick={updateFiltersAccordion}
       >
-        <Heading
+        <Text
+          as="span"
           flex="1"
           textAlign="left"
           fontSize="xs"
@@ -79,7 +80,7 @@ export const SearchByAttributeMenu = ({
           paddingBottom={0}
         >
           {`Filters (${appliedFilterCount})`}
-        </Heading>
+        </Text>
         <AccordionIcon />
       </AccordionButton>
       <AccordionPanel
