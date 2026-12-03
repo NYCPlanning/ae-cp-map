@@ -106,6 +106,7 @@ export function ProjectAmountMenu({
         justifyContent={"space-between"}
       >
         <Text
+          id="project-amount-label"
           fontWeight="700"
           flexGrow={"1"}
           pb={1}
@@ -159,6 +160,7 @@ export function ProjectAmountMenu({
 
       <Flex width={"100%"} justifyContent={"space-between"}>
         <ProjectAmountMenuInput
+          inputId={"minimum-project-amount"}
           label={"Minimum"}
           commitmentTotalInputsAreValid={commitmentTotalInputsAreValid}
           inputValue={commitmentsTotalMinInputValue}
@@ -187,6 +189,7 @@ export function ProjectAmountMenu({
         </Flex>
 
         <ProjectAmountMenuInput
+          inputId={"maximum-project-amount"}
           label={"Maximum"}
           commitmentTotalInputsAreValid={commitmentTotalInputsAreValid}
           inputValue={commitmentsTotalMaxInputValue}

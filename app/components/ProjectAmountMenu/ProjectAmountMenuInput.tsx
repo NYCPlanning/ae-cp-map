@@ -3,11 +3,12 @@ import {
   Select,
   NumberInput,
   NumberInputField,
-  Text,
+  FormLabel,
 } from "@nycplanning/streetscape";
 import { FormEvent } from "react";
 
 export interface ProjectAmountMenuInputProps {
+  inputId: string;
   label: string;
   inputValue?: null | string;
   selectValue: string;
@@ -16,6 +17,7 @@ export interface ProjectAmountMenuInputProps {
   onSelectValueChange?: (value: string) => void;
 }
 export function ProjectAmountMenuInput({
+  inputId,
   label,
   inputValue,
   selectValue = "K",
@@ -25,9 +27,16 @@ export function ProjectAmountMenuInput({
 }: ProjectAmountMenuInputProps) {
   return (
     <Flex direction={"column"}>
-      <Text color="gray.600" fontSize={"xs"} fontWeight={"medium"}>
+      <FormLabel
+        id={`${inputId}-label`}
+        htmlFor={inputId}
+        color="gray.600"
+        fontSize={"xs"}
+        fontWeight={"medium"}
+        mb={0}
+      >
         {label}
-      </Text>
+      </FormLabel>
       <Flex>
         <NumberInput
           maxWidth={"4rem"}
@@ -35,6 +44,8 @@ export function ProjectAmountMenuInput({
           isInvalid={!commitmentTotalInputsAreValid}
         >
           <NumberInputField
+            id={inputId}
+            aria-labelledby={`project-amount-label ${inputId}-label`}
             borderRightRadius={0}
             onChange={(event) => onInputValueChange(event.target.value)}
           />
