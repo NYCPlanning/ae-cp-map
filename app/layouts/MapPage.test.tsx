@@ -166,7 +166,7 @@ describe("MapPage layer filter visibility", () => {
       }),
     ).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByLabelText("Capital Projects"));
+    await userEvent.click(screen.getByLabelText("Show Capital Projects layer"));
 
     await waitFor(() => {
       expect(
@@ -190,7 +190,7 @@ describe("MapPage layer filter visibility", () => {
       screen.getByText("Health Care and Human Services"),
     ).not.toBeVisible();
 
-    await userEvent.click(screen.getByLabelText("Capital Projects"));
+    await userEvent.click(screen.getByLabelText("Show Capital Projects layer"));
     await waitFor(() => {
       expect(screen.getByText("Managing Agency")).toBeVisible();
       expect(screen.getByText("Policy Area")).not.toBeVisible();
@@ -201,7 +201,9 @@ describe("MapPage layer filter visibility", () => {
     });
 
     await userEvent.click(
-      screen.getByLabelText("Community Board Capital Budget Requests"),
+      screen.getByLabelText(
+        "Show Community Board Capital Budget Requests layer",
+      ),
     );
     await waitFor(() => {
       expect(screen.getByText("Managing Agency")).toBeVisible();
@@ -210,7 +212,7 @@ describe("MapPage layer filter visibility", () => {
       expect(screen.getByText("Health Care and Human Services")).toBeVisible();
     });
 
-    await userEvent.click(screen.getByLabelText("Facilities"));
+    await userEvent.click(screen.getByLabelText("Show Facilities layer"));
     await waitFor(() => {
       expect(screen.getByText("Managing Agency")).toBeVisible();
       expect(screen.getByText("Policy Area")).toBeVisible();
@@ -223,7 +225,7 @@ describe("MapPage layer filter visibility", () => {
     renderMapPage("layers=");
     await openLayersPanel();
 
-    await userEvent.click(screen.getByLabelText("Housing Growth layer"));
+    await userEvent.click(screen.getByLabelText("Show Housing Growth layer"));
 
     expect(
       screen.getByRole("button", {
@@ -348,11 +350,13 @@ describe("MapPage layer filter visibility", () => {
         screen.getAllByText(/^Filters/).map((filter) => filter.textContent),
       ).toEqual(["Filters (0)", "Filters (0)", "Filters (0)"]),
     );
-    expect(screen.getByLabelText("Capital Projects")).toBeChecked();
+    expect(screen.getByLabelText("Show Capital Projects layer")).toBeChecked();
     expect(
-      screen.getByLabelText("Community Board Capital Budget Requests"),
+      screen.getByLabelText(
+        "Show Community Board Capital Budget Requests layer",
+      ),
     ).toBeChecked();
-    expect(screen.getByLabelText("Facilities")).toBeChecked();
-    expect(screen.getByLabelText("Housing Growth layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Facilities layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Housing Growth layer")).toBeChecked();
   });
 });
