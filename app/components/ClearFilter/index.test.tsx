@@ -21,6 +21,23 @@ describe("ClearFilterBtn", () => {
     expect(screen.getByText("Clear All Filters")).toBeInTheDocument();
   });
 
+  it("uses a contextual accessible name without changing the visible label", () => {
+    render(
+      <ClearFilterBtn
+        onClear={() => null}
+        buttonLabel="Reset All"
+        ariaLabel="Reset all Capital Projects filters"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Reset all Capital Projects filters",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Reset All")).toBeInTheDocument();
+  });
+
   it("calls onClear on click", async () => {
     onClearMock.mockResolvedValue(undefined);
     render(<ClearFilterBtn onClear={onClearMock} />);
