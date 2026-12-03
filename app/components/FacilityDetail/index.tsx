@@ -166,7 +166,8 @@ export function FacilityDetail({
                         p={0}
                         _hover={{ backgroundColor: "gray.100" }}
                       >
-                        <Heading
+                        <Text
+                          as="span"
                           flex="1"
                           textAlign="left"
                           color={"primary.600"}
@@ -176,7 +177,7 @@ export function FacilityDetail({
                           paddingX={1}
                         >
                           See{isExpanded ? " Less" : " More"}
-                        </Heading>
+                        </Text>
                         <AccordionIcon />
                       </AccordionButton>
                       <AccordionPanel padding={0}>

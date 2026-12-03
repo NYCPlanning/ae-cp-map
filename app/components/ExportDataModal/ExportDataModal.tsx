@@ -399,14 +399,14 @@ export function ExportDataModal() {
               <Box>
                 <FormControl>
                   <FormLabel htmlFor="export-all-districts">
-                    <Heading
-                      as={"h2"}
+                    <Text
+                      as="span"
                       fontWeight={"bold"}
                       fontSize={"xs"}
                       color={"primary.600"}
                     >
                       Datasets
-                    </Heading>
+                    </Text>
                   </FormLabel>
                   <RadioGroup
                     name="datasets"

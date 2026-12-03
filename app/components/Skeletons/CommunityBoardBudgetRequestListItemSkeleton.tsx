@@ -3,7 +3,6 @@ import {
   CardBody,
   ChevronRightIcon,
   Flex,
-  Heading,
   Icon,
   Skeleton,
   Text,
@@ -23,9 +22,9 @@ export function CommunityBoardBudgetRequestListItemSkeleton() {
         </Skeleton>
         <CardBody marginLeft={5} marginRight={6}>
           <Skeleton maxH={5} minW={"100%"}>
-            <Heading fontSize={"sm"} fontWeight={"bold"}>
+            <Text fontSize={"sm"} fontWeight={"bold"}>
               Sample Community Board Budget Request Name
-            </Heading>
+            </Text>
           </Skeleton>
           <Skeleton maxH={4} mt={1} maxW={"fit-content"}>
             <Text fontSize={"xs"}>Communty Board SI99</Text>

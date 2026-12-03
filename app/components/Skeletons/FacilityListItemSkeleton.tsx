@@ -2,9 +2,9 @@ import {
   Card,
   CardBody,
   Flex,
-  Heading,
   Icon,
   Skeleton,
+  Text,
 } from "@nycplanning/streetscape";
 
 export function FacilityListItemSkeleton() {
@@ -21,9 +21,9 @@ export function FacilityListItemSkeleton() {
         </Skeleton>
         <CardBody marginLeft={5} marginRight={6}>
           <Skeleton maxH={5} minW={"100%"}>
-            <Heading fontSize={"sm"} fontWeight={"bold"}>
+            <Text fontSize={"sm"} fontWeight={"bold"}>
               Sample Facility Name
-            </Heading>
+            </Text>
           </Skeleton>
         </CardBody>
       </Flex>
