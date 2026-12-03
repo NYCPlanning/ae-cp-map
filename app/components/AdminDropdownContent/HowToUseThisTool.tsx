@@ -12,19 +12,19 @@ export function HowToUseThisTool() {
     <AccordionItem borderBottom={"none"}>
       {() => (
         <>
-          <AccordionButton p={0}>
-            <Heading
-              flex="1"
-              textAlign="left"
+          <Heading as="h3" m={0}>
+            <AccordionButton
+              p={0}
               fontSize={"sm"}
               fontWeight="bold"
               lineHeight="32px"
-              pb={0}
             >
-              How to Use This Tool
-            </Heading>
-            <AccordionIcon />
-          </AccordionButton>
+              <Text as="span" flex="1" textAlign="left">
+                How to Use This Tool
+              </Text>
+              <AccordionIcon />
+            </AccordionButton>
+          </Heading>
           <AccordionPanel px={0}>
             <Text fontSize={"small"}>
               Select a project on the map to learn more about the relevant
