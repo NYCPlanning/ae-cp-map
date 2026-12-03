@@ -61,7 +61,7 @@ export function SupportingLayersPanel({
       marginTop={3}
       alignItems={"start"}
     >
-      <Heading fontSize={"xs"} fontWeight={700}>
+      <Heading as="h3" fontSize={"xs"} fontWeight={700}>
         Supporting Layers
       </Heading>
       <Accordion
