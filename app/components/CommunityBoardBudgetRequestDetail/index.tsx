@@ -46,7 +46,7 @@ export function CommunityBoardBudgetRequestDetail({
           }}
           onClick={onNavigationClick}
         />
-        <Heading color="gray.600" fontWeight={"bold"} fontSize={"md"}>
+        <Heading as="h2" color="gray.600" fontWeight={"bold"} fontSize={"md"}>
           {cbbr.title}
           {cbbr.isContinuedSupport && "*"}
         </Heading>

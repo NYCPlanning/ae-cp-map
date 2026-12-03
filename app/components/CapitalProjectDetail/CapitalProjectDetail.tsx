@@ -59,7 +59,7 @@ export const CapitalProjectDetail = ({
           }}
           onClick={onNavigationClick}
         />
-        <Heading color="gray.600" fontWeight={"bold"} fontSize={"md"}>
+        <Heading as="h2" color="gray.600" fontWeight={"bold"} fontSize={"md"}>
           {capitalProject.description}
         </Heading>
       </HStack>
@@ -160,19 +160,19 @@ export const CapitalProjectDetail = ({
             sx={{ scrollbarWidth: "none" }}
           >
             <AccordionItem border={"none"}>
-              <AccordionButton p={0}>
-                <Heading
-                  flex="1"
-                  textAlign="left"
+              <Heading as="h3" m={0}>
+                <AccordionButton
+                  p={0}
                   fontSize="md"
                   fontWeight="bold"
                   lineHeight="32px"
-                  pb={0}
                 >
-                  Commitment Details
-                </Heading>
-                <AccordionIcon />
-              </AccordionButton>
+                  <Text as="span" flex="1" textAlign="left">
+                    Commitment Details
+                  </Text>
+                  <AccordionIcon />
+                </AccordionButton>
+              </Heading>
               <AccordionPanel px={0} pb={3}>
                 <CapitalCommitmentsTable
                   capitalCommitments={capitalCommitments}

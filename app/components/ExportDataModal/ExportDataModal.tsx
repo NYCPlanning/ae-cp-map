@@ -354,7 +354,7 @@ export function ExportDataModal() {
             m={4}
           >
             <Box fontWeight={"bold"} margin={"1rem"}>
-              <ModalHeader padding={"0.5rem"}>
+              <ModalHeader as="h2" padding={"0.5rem"}>
                 Export{" "}
                 {zeroTotalRecords
                   ? 0
@@ -368,7 +368,7 @@ export function ExportDataModal() {
             <ModalBody>
               <Box marginBottom={6}>
                 <Heading
-                  as={"h2"}
+                  as={"h3"}
                   fontWeight={"bold"}
                   fontSize={"xs"}
                   color={"primary.600"}
