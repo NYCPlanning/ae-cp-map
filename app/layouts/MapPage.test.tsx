@@ -239,6 +239,15 @@ describe("MapPage layer filter visibility", () => {
     ).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("labels the Geographic Aggregates select", async () => {
+    renderMapPage("layers=&supportingLayers=housing");
+    await openLayersPanel();
+
+    expect(
+      await screen.findByRole("combobox", { name: "Geographic Aggregates" }),
+    ).toBeVisible();
+  });
+
   it("expands all layer accordions except How to Use This Tool", async () => {
     renderMapPage("layers=capitalProjects,cbbr,facilities");
     await openLayersPanel();
