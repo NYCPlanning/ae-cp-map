@@ -5,9 +5,11 @@ import {
   AccordionIcon,
   AccordionItem,
   AccordionPanel,
+  Heading,
+  Text,
   useBreakpointValue,
 } from "@nycplanning/streetscape";
-import { WelcomeContent, WelcomeHeader } from ".";
+import { WelcomeContent } from ".";
 import { isWelcomeHidden, WelcomeGetStarted } from "./WelcomeGetStarted";
 import { useOutletContext } from "react-router";
 
@@ -46,10 +48,21 @@ export function WelcomePanel() {
       className={"welcomeContainer"}
     >
       <AccordionItem border={"none"}>
-        <AccordionButton padding="0px" aria-label="Welcome panel">
-          <WelcomeHeader />
-          <AccordionIcon size={"lg"} />
-        </AccordionButton>
+        <Heading as="h2" m={0}>
+          <AccordionButton padding="0px">
+            <Text
+              as="span"
+              flex="1"
+              textAlign="left"
+              fontSize="md"
+              fontWeight="bold"
+              lineHeight="32px"
+            >
+              Welcome
+            </Text>
+            <AccordionIcon size={"lg"} />
+          </AccordionButton>
+        </Heading>
         <AccordionPanel
           padding={"0px"}
           display={"flex"}
