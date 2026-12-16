@@ -10,7 +10,6 @@ import {
   Radio,
   RadioGroup,
   Text,
-  Heading,
   Box,
   Stack,
   StreetscapeProvider,
