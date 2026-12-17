@@ -16,5 +16,11 @@ describe("ProjectAmountMenu", () => {
       </MemoryRouter>,
     );
     expect(screen.getByText("Project Amount")).toBeInTheDocument();
+    expect(
+      screen.getByRole("spinbutton", { name: "Project Amount Minimum" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("spinbutton", { name: "Project Amount Maximum" }),
+    ).toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ describe("ProjectAmountMenuInput", () => {
   it("should render with form details", () => {
     render(
       <ProjectAmountMenuInput
+        inputId="test-input"
         label="Test Label"
         commitmentTotalInputsAreValid={true}
         inputValue={""}
@@ -24,6 +25,7 @@ describe("ProjectAmountMenuInput", () => {
   it("should render with default input option (blank) select option (K)", () => {
     render(
       <ProjectAmountMenuInput
+        inputId="test-input"
         label="Test Label"
         commitmentTotalInputsAreValid={true}
         inputValue={""}
@@ -44,6 +46,7 @@ describe("ProjectAmountMenuInput", () => {
   it("should render with a passed input option and select option", () => {
     render(
       <ProjectAmountMenuInput
+        inputId="test-input"
         label="Test Label"
         commitmentTotalInputsAreValid={true}
         inputValue={"123"}
@@ -67,6 +70,7 @@ describe("ProjectAmountMenuInput", () => {
   it("should call input function when input is changed", async () => {
     render(
       <ProjectAmountMenuInput
+        inputId="test-input"
         label="Test Label"
         commitmentTotalInputsAreValid={true}
         inputValue={"123"}
@@ -84,6 +88,7 @@ describe("ProjectAmountMenuInput", () => {
   it("should call select function when select is changed", async () => {
     render(
       <ProjectAmountMenuInput
+        inputId="test-input"
         label="Test Label"
         commitmentTotalInputsAreValid={true}
         inputValue={"123"}
