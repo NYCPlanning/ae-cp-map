@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionPanel,
   AccordionIcon,
+  Text,
   useMediaQuery,
 } from "@nycplanning/streetscape";
 import { useOutletContext } from "react-router";
@@ -39,25 +40,26 @@ export function ContentPanelAccordion({
       <AccordionItem border="none">
         {({ isExpanded }) => (
           <>
-            <AccordionButton aria-label={`${accordionHeading} panel`} p={0}>
-              <Heading
-                flex="1"
-                textAlign="left"
+            <Heading as="h2" m={0}>
+              <AccordionButton
+                aria-label={`${accordionHeading} panel`}
+                p={0}
                 fontSize="medium"
                 fontWeight="bold"
                 lineHeight="32px"
               >
-                {accordionHeading}
-              </Heading>
-
-              {iconShouldFlip ? (
-                <AccordionIcon
-                  transform={isExpanded ? "rotate(0deg)" : "rotate(180deg)"}
-                />
-              ) : (
-                <AccordionIcon />
-              )}
-            </AccordionButton>
+                <Text as="span" flex="1" textAlign="left">
+                  {accordionHeading}
+                </Text>
+                {iconShouldFlip ? (
+                  <AccordionIcon
+                    transform={isExpanded ? "rotate(0deg)" : "rotate(180deg)"}
+                  />
+                ) : (
+                  <AccordionIcon />
+                )}
+              </AccordionButton>
+            </Heading>
 
             <AccordionPanel
               padding={"0px"}

@@ -4,6 +4,7 @@ export function WelcomeContent() {
   return (
     <Box marginBottom={"1rem"}>
       <Heading
+        as="h3"
         textAlign={"left"}
         fontSize="2xl"
         fontWeight="bold"

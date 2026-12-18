@@ -61,7 +61,7 @@ export function SupportingLayersPanel({
       marginTop={3}
       alignItems={"start"}
     >
-      <Heading fontSize={"xs"} fontWeight={700}>
+      <Heading as="h3" fontSize={"xs"} fontWeight={700}>
         Supporting Layers
       </Heading>
       <Accordion
@@ -97,9 +97,9 @@ export function SupportingLayersPanel({
               aria-label="Housing Growth Supporting Layer options panel"
             >
               <HStack justifyContent={"space-between"} width={"100%"}>
-                <Heading fontSize={"xs"} pb={0}>
+                <Text as="span" fontSize={"xs"} lineHeight="1.2" pb={0}>
                   Housing Growth
-                </Heading>
+                </Text>
                 <AccordionIcon />
               </HStack>
             </AccordionButton>
