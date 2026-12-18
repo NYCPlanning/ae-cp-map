@@ -11,6 +11,7 @@ import {
   VStack,
   HStack,
   Switch,
+  FormLabel,
   Select,
   RadioGroup,
   Radio,
@@ -104,10 +105,16 @@ export function SupportingLayersPanel({
             </AccordionButton>
           </HStack>
           <AccordionPanel px={0} py={3} width={"100%"}>
-            <Heading fontSize={"10px"} fontWeight={"700"} py={2}>
+            <FormLabel
+              htmlFor="housing-geographic-aggregates"
+              fontSize={"10px"}
+              fontWeight={"700"}
+              py={2}
+            >
               Geographic Aggregates
-            </Heading>
+            </FormLabel>
             <Select
+              id="housing-geographic-aggregates"
               fontSize={"xs"}
               value={housingData}
               onChange={(e: FormEvent<HTMLSelectElement> | undefined) =>
