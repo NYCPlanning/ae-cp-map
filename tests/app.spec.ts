@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("renders the main page", async ({ page }) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto("/");
 
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(
