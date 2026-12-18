@@ -42,7 +42,12 @@ export function MapLayerToggle({
       paddingTop={2}
     >
       <HStack alignItems={"flex-start"}>
-        <Switch id={id} isChecked={isChecked} onChange={onChange} />
+        <Switch
+          id={id}
+          aria-label={`Show ${label} layer`}
+          isChecked={isChecked}
+          onChange={onChange}
+        />
         <FormLabel htmlFor={id} padding={"0"}>
           <Heading
             as="h2"
