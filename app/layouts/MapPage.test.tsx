@@ -236,6 +236,11 @@ describe("MapPage layer controls", () => {
   it("labels the Geographic Aggregates select", async () => {
     renderMapPage("layers=&supportingLayers=housing");
     await openLayersPanel();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Housing Growth Supporting Layer options panel",
+      }),
+    );
 
     expect(
       await screen.findByRole("combobox", { name: "Geographic Aggregates" }),
