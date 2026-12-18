@@ -29,6 +29,7 @@ describe("CapitalProjectDetail", () => {
     (capitalCommitmentTypes = []),
       (capitalProject = {
         ...createCapitalProjectBudgeted(),
+        description: "Test capital project description",
         managingAgency: "DDC",
         sponsoringAgencies: ["DEP"],
       });
