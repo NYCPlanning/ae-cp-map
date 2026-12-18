@@ -331,6 +331,21 @@ describe("MapPage layer controls", () => {
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByText("Expand All"));
+    expect(
+      screen.getByRole("button", {
+        name: "Reset all Capital Projects filters",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Reset all Community Board Capital Budget Requests filters",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Reset all Facilities filters",
+      }),
+    ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("checkbox", { name: "Facility Type Public" }),
     );
