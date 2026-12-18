@@ -13,8 +13,6 @@ export function ClearFilterBtn({
   onClear,
   buttonLabel = "Reset Selections",
   ariaLabel,
-  textAlign = "left",
-  verticalAlign = "initial",
 }: ClearFilterBtnProps) {
   const handleClear = () => {
     try {
@@ -26,20 +24,13 @@ export function ClearFilterBtn({
 
   return (
     <Button
-      width="full"
+      alignSelf="start"
+      backgroundColor="transparent"
       onClick={handleClear}
-      fontSize={"sm"}
-      lineHeight={"20px"}
-      variant="tertiarty"
-      textDecoration={"underline"}
-      color={"primary.600"}
-      textAlign={textAlign}
-      role={"button"}
-      minHeight={"unset"}
-      marginY={3}
-      padding={0}
-      verticalAlign={verticalAlign}
       aria-label={ariaLabel}
+      fontSize={"sm"}
+      variant="tertiary"
+      color={"primary.600"}
     >
       {buttonLabel}
     </Button>
