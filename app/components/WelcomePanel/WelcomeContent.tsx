@@ -1,4 +1,4 @@
-import { Box, Heading, Link, Text } from "@nycplanning/streetscape";
+import { Box, Heading, Text } from "@nycplanning/streetscape";
 
 export function WelcomeContent() {
   return (

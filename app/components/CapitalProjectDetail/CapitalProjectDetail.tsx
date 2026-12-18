@@ -131,7 +131,7 @@ export const CapitalProjectDetail = ({
             </Box>
             <Box display={"flex"} flexDirection={"column"} textAlign={"right"}>
               <Text fontSize={"xs"}>Total</Text>
-              <Text color="primary.500" fontWeight={"medium"} fontSize={"sm"}>
+              <Text color="primary.600" fontWeight={"medium"} fontSize={"sm"}>
                 {numbro(capitalProject.commitmentsTotal)
                   .format({
                     average: true,

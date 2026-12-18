@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
 import { StreetscapeProvider } from "@nycplanning/streetscape";
+import { render, screen } from "@testing-library/react";
+import { createRoutesStub, Outlet } from "react-router";
 import { WelcomePanel } from "./WelcomePanel";
 
 const navigateMock = vi.fn();
@@ -12,21 +13,32 @@ vi.mock("react-router", async () => {
   return {
     ...mod,
     useNavigate: () => navigateMock,
-    useOutletContext: () => ({
-      isPanelOpen: true,
-      setIsPanelOpen: vi.fn(),
-    }),
   };
 });
 
-const renderWelcomePanel = () =>
-  render(
-    <StreetscapeProvider>
-      <WelcomePanel />
-    </StreetscapeProvider>,
-  );
-
 describe("WelcomePanel", () => {
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => (
+        <Outlet
+          context={{
+            isPanelOpen: true,
+            setIsPanelOpen: vi.fn(),
+          }}
+        />
+      ),
+      children: [{ path: "welcome", Component: WelcomePanel }],
+    },
+  ]);
+
+  const renderWelcomePanel = () =>
+    render(
+      <StreetscapeProvider>
+        <Stub initialEntries={["/welcome"]} />
+      </StreetscapeProvider>,
+    );
+
   it("should contain a welcome heading", () => {
     renderWelcomePanel();
 
@@ -45,7 +57,7 @@ describe("WelcomePanel", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/designed to help users explore where and how/),
+      screen.getByText(/supporting layers related to housing growth/),
     ).toBeInTheDocument();
   });
 });

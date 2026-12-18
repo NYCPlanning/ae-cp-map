@@ -21,7 +21,7 @@ describe("ClearFilterBtn", () => {
     expect(screen.getByText("Clear All Filters")).toBeInTheDocument();
   });
 
-  it("uses a contextual accessible name without changing the visible label", () => {
+  it("uses a custom accessible name when provided", () => {
     render(
       <ClearFilterBtn
         onClear={() => null}
@@ -34,8 +34,7 @@ describe("ClearFilterBtn", () => {
       screen.getByRole("button", {
         name: "Reset all Capital Projects filters",
       }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Reset All")).toBeInTheDocument();
+    ).toHaveTextContent("Reset All");
   });
 
   it("calls onClear on click", async () => {
