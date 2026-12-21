@@ -190,7 +190,7 @@ describe("MapPage layer controls", () => {
     await openLayersPanel();
 
     const capitalProjectsSwitch = screen.getByRole("checkbox", {
-      name: "Capital Projects",
+      name: "Show Capital Projects layer",
     });
     expect(capitalProjectsSwitch).not.toBeChecked();
 
@@ -205,19 +205,21 @@ describe("MapPage layer controls", () => {
     );
     await openLayersPanel();
 
-    expect(screen.getByLabelText("Capital Projects")).toBeChecked();
+    expect(screen.getByLabelText("Show Capital Projects layer")).toBeChecked();
     expect(
-      screen.getByLabelText("Community Board Capital Budget Requests"),
+      screen.getByLabelText(
+        "Show Community Board Capital Budget Requests layer",
+      ),
     ).toBeChecked();
-    expect(screen.getByLabelText("Facilities")).toBeChecked();
-    expect(screen.getByLabelText("Housing Growth layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Facilities layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Housing Growth layer")).toBeChecked();
   });
 
   it("does not open How to Use This Tool when Housing Growth is turned on", async () => {
     renderMapPage("layers=");
     await openLayersPanel();
 
-    await userEvent.click(screen.getByLabelText("Housing Growth layer"));
+    await userEvent.click(screen.getByLabelText("Show Housing Growth layer"));
 
     expect(
       screen.getByRole("button", {
@@ -346,11 +348,13 @@ describe("MapPage layer controls", () => {
         screen.getAllByText(/^Filters/).map((filter) => filter.textContent),
       ).toEqual(["Filters (0)", "Filters (0)", "Filters (0)"]),
     );
-    expect(screen.getByLabelText("Capital Projects")).toBeChecked();
+    expect(screen.getByLabelText("Show Capital Projects layer")).toBeChecked();
     expect(
-      screen.getByLabelText("Community Board Capital Budget Requests"),
+      screen.getByLabelText(
+        "Show Community Board Capital Budget Requests layer",
+      ),
     ).toBeChecked();
-    expect(screen.getByLabelText("Facilities")).toBeChecked();
-    expect(screen.getByLabelText("Housing Growth layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Facilities layer")).toBeChecked();
+    expect(screen.getByLabelText("Show Housing Growth layer")).toBeChecked();
   });
 });
