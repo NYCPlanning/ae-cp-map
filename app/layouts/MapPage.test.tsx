@@ -233,6 +233,20 @@ describe("MapPage layer controls", () => {
     ).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("labels the Geographic Aggregates select", async () => {
+    renderMapPage("layers=&supportingLayers=housing");
+    await openLayersPanel();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Housing Growth Supporting Layer options panel",
+      }),
+    );
+
+    expect(
+      await screen.findByRole("combobox", { name: "Geographic Aggregates" }),
+    ).toBeVisible();
+  });
+
   it("expands all layer accordions except How to Use This Tool", async () => {
     renderMapPage("layers=capitalProjects,cbbr,facilities");
     await openLayersPanel();
