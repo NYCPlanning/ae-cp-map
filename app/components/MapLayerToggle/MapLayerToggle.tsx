@@ -3,11 +3,11 @@ import {
   Box,
   FormControl,
   FormLabel,
-  Heading,
   HStack,
   IconButton,
   InfoIcon,
   Switch,
+  Text,
   Tooltip,
   useBreakpointValue,
 } from "@nycplanning/streetscape";
@@ -49,14 +49,15 @@ export function MapLayerToggle({
           onChange={onChange}
         />
         <FormLabel htmlFor={id} padding={"0"}>
-          <Heading
-            as="h2"
+          <Text
+            as="span"
             fontWeight="medium"
             fontSize={{ base: "md", "2xl": "sm" }}
+            lineHeight="1.2"
             color="gray.600"
           >
             {label}
-          </Heading>
+          </Text>
         </FormLabel>
       </HStack>
 

@@ -3,7 +3,6 @@ import {
   CardBody,
   ChevronRightIcon,
   Flex,
-  Heading,
   Skeleton,
   Text,
 } from "@nycplanning/streetscape";
@@ -24,9 +23,9 @@ export function CapitalProjectListItemSkeleton() {
       >
         <Flex direction={"column"} marginRight={2}>
           <Skeleton maxH={5}>
-            <Heading fontSize={"sm"} fontWeight={"bold"}>
+            <Text fontSize={"sm"} fontWeight={"bold"}>
               Capital Project Sample Description
-            </Heading>
+            </Text>
           </Skeleton>
           <Skeleton maxH={4} mt={1} maxW={"fit-content"}>
             <Text fontSize={"xs"}>Department of City Planning</Text>

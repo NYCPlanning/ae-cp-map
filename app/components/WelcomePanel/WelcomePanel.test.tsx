@@ -42,14 +42,19 @@ describe("WelcomePanel", () => {
   it("should contain a welcome heading", () => {
     renderWelcomePanel();
 
-    expect(screen.getByText(/Welcome/)).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Welcome" }),
+    ).toBeVisible();
   });
 
   it("should contain welcome content", () => {
     renderWelcomePanel();
 
     expect(
-      screen.getAllByText(/Capital Projects Portal/)[0],
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Learn how New York City invests in building a better future.",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/supporting layers related to housing growth/),

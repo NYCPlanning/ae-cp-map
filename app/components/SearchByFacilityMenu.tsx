@@ -3,7 +3,7 @@ import {
   AccordionIcon,
   AccordionItem,
   AccordionPanel,
-  Heading,
+  Text,
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
@@ -91,7 +91,8 @@ export const SearchByFacilityMenu = ({
         paddingX={3}
         onClick={updateFiltersAccordion}
       >
-        <Heading
+        <Text
+          as="span"
           flex="1"
           textAlign="left"
           fontSize="xs"
@@ -100,7 +101,7 @@ export const SearchByFacilityMenu = ({
           paddingBottom={0}
         >
           {`Filters (${appliedFilterCount})`}
-        </Heading>
+        </Text>
         <AccordionIcon />
       </AccordionButton>
       <AccordionPanel

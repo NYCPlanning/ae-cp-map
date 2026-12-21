@@ -1,5 +1,4 @@
 import {
-  Heading,
   AccordionButton,
   AccordionIcon,
   AccordionItem,
@@ -41,7 +40,8 @@ export const CommunityBoardBudgetRequestLegend = ({
             paddingX={3}
             onClick={updateFiltersAccordion}
           >
-            <Heading
+            <Text
+              as="span"
               flex="1"
               textAlign="left"
               fontSize="xs"
@@ -50,7 +50,7 @@ export const CommunityBoardBudgetRequestLegend = ({
               paddingBottom={0}
             >
               {`${isExpanded ? "Hide" : "Show"} Legend`}
-            </Heading>
+            </Text>
             <AccordionIcon />
           </AccordionButton>
           <AccordionPanel
