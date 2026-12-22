@@ -4,4 +4,5 @@ export const envSchema = z.object({
   zoningApiUrl: z.string().min(1, "VITE_ZONING_API_URL is required"),
   basemapUrl: z.string().min(1, "VITE_BASEMAP_URL is required"),
   stateOfGoodRepair: z.string().min(1, "VITE_STATE_OF_GOOD_REPAIR is required"),
+  printMapFeature: z.string().min(1, "VITE_PRINT_MAP_FEATURE is required"),
 });
