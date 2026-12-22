@@ -35,4 +35,5 @@ export default [
     route("facilities/:facilityId", "routes/facilities_.$facilityId.tsx"),
   ]),
   layout("layouts/NonMapPage.tsx", [route("about", "routes/about.tsx")]),
+  route("print", "routes/PrintMap.tsx"),
 ] satisfies RouteConfig;
