@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { LoaderFunctionArgs, redirect } from "react-router";
 import { loader } from "./PrintMap.loader";
 import { withFeature } from "~/test-utils/feature-flags";
 
@@ -9,6 +9,12 @@ vi.mock("react-router", async (importOriginal) => ({
   redirect: vi.fn(() => redirectResponse),
 }));
 
+const args = {
+  request: new Request("http://localhost/print?layers=capital-projects"),
+  params: {},
+  context: {},
+} as LoaderFunctionArgs;
+
 describe("PrintMap loader", () => {
   afterEach(() => {
     vi.mocked(redirect).mockClear();
@@ -17,9 +23,9 @@ describe("PrintMap loader", () => {
   describe("when the feature flag is OFF", () => {
     withFeature("printMapFeature", "OFF");
 
-    it("redirects to /", async () => {
-      await expect(loader()).rejects.toBe(redirectResponse);
-      expect(redirect).toHaveBeenCalledWith("/");
+    it("redirects to / with the same search params", async () => {
+      await expect(loader(args)).rejects.toBe(redirectResponse);
+      expect(redirect).toHaveBeenCalledWith("/?layers=capital-projects");
     });
   });
 
@@ -27,7 +33,7 @@ describe("PrintMap loader", () => {
     withFeature("printMapFeature", "ON");
 
     it("does not redirect", async () => {
-      await expect(loader()).resolves.toBeNull();
+      await expect(loader(args)).resolves.toBeNull();
       expect(redirect).not.toHaveBeenCalled();
     });
   });
