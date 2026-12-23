@@ -129,6 +129,10 @@ This means:
 
 Flags are required, so the app will fail with an error if one is missing. After pulling a new flag, add it to your `.env`.
 
+For an example, see the print map feature:
+- [#670](https://github.com/NYCPlanning/ae-cp-map/pull/670) adds the flag (steps 1–3)
+- [#671](https://github.com/NYCPlanning/ae-cp-map/pull/671) uses it to hide a page and tests both states (steps 4–5)
+
 ### Releasing a feature
 
 1. Turn the flag on in QA to get feedback.
