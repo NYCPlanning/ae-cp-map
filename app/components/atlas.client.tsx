@@ -1,5 +1,5 @@
 import { DeckGL } from "@deck.gl/react";
-import { Map } from "react-map-gl/maplibre";
+import { AttributionControl, Map } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@deck.gl/widgets/stylesheet.css";
 import {
@@ -22,7 +22,7 @@ import {
   useFacilitiesGeoJsonLayer,
   useHousingGrowthLayer,
 } from "./layers";
-import type { MapView, MapViewState, PickingInfo } from "@deck.gl/core";
+import type { Layer, MapView, MapViewState, PickingInfo } from "@deck.gl/core";
 import { FlyToInterpolator } from "@deck.gl/core";
 import { useStore } from "~/store";
 import { env } from "~/utils/env";
@@ -50,6 +50,8 @@ interface AtlasProps {
   setHoveredOverItem: (newHoveredOverItem: string | null) => void;
   clearCombobox: () => void;
   addressSearchSliderValue: number | undefined;
+  /** Set to false to turn off pan, zoom, hover, clicks and tooltips */
+  interactive?: boolean;
 }
 
 export function Atlas({
@@ -62,6 +64,7 @@ export function Atlas({
   setHoveredOverItem,
   clearCombobox,
   addressSearchSliderValue,
+  interactive = true,
 }: AtlasProps) {
   const capitalProjectsLayer = useCapitalProjectsLayer({
     visible: showCapitalProjects,
@@ -127,7 +130,7 @@ export function Atlas({
   const [searchParams] = useSearchParams();
   const supportingLayers = searchParams.get("supportingLayers");
 
-  const LAYER_LIST = [
+  const LAYER_LIST: Array<Layer | null | undefined> = [
     boundaryMvtMask,
     ...(supportingLayers === null
       ? [
@@ -202,19 +205,24 @@ export function Atlas({
           });
         }
       }}
-      controller={true}
+      controller={interactive}
       style={{
         position: "relative",
       }}
-      layers={LAYER_LIST}
+      layers={
+        interactive
+          ? LAYER_LIST
+          : LAYER_LIST.map((layer) => layer?.clone({ pickable: false }))
+      }
       getCursor={({ isDragging, isHovering }) => {
+        if (!interactive) return "default";
         if (isDragging) {
           return "grabbing";
         }
         return isHovering ? "pointer" : "grab";
       }}
       getTooltip={(data: PickingInfo) => {
-        if (!data.object) return null;
+        if (!interactive || !data.object) return null;
 
         if (data.object.properties?.layerName === "facility") {
           return {
@@ -254,7 +262,13 @@ export function Atlas({
         return null;
       }}
     >
-      <Map mapStyle={`${basemapUrl}/styles/positron/style.json`}></Map>
+      <Map
+        mapStyle={`${basemapUrl}/styles/positron/style.json`}
+        attributionControl={interactive}
+      >
+        {/* Nobody can expand a collapsed attribution on a static map */}
+        {!interactive && <AttributionControl compact={false} />}
+      </Map>
     </DeckGL>
   );
 }
