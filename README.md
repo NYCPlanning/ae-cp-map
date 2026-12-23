@@ -77,7 +77,36 @@ To request a deployment to production:
 
 ## Feature flags
 
-Feature flags let us merge unfinished work into `main` without showing it to users. Each flag is an environment variable set to `ON` or `OFF`, with a separate value for each environment.
+Feature flags let us merge unfinished work into `main` without showing it to users. Each flag is an environment variable set to `ON` or `OFF`, with a separate value for each environment (QA, staging, and production).
+
+### How feature flag values are set
+
+Our deployed apps run on Heroku, which stores environment variables as "config vars". On each deploy:
+
+1. The [deploy action](https://github.com/akhileshns/heroku-deploy/blob/v3.13.15/index.js#L37-L56) takes every variable in the workflow file that starts with `HD_`, removes the prefix, and saves it as a Heroku config var. This overwrites the existing value. 
+2. The action pushes the code to Heroku, which builds the app.
+3. Vite writes the `VITE_` values into the built code.
+
+When working with Heroku, keep the following in mind:
+
+- **Change flags in the workflow file, not in Heroku.** Changing a `VITE_` config var in Heroku doesn't rebuild the app, and the next deploy overwrites it.
+- **Heroku config vars may diverge from what is live in the app.** Heroku shows what was last configured, not what is being displayed to users. If someone edits a feature flag in Heroku, the site will keep the old value until the next build.
+- **Deleting a flag from a workflow file doesn't delete it from Heroku.** Remove the old config var in Heroku separately.
+
+### Adding a new feature flag
+
+1. Add `VITE_MY_FEATURE=OFF` to `sample.env` and set it in your own `.env`.
+2. Add `HD_VITE_MY_FEATURE` to all three workflow files. Flag names start with `HD_`. This prefix is required by the [GitHub Action we use to deploy the app](https://github.com/akhileshns/heroku-deploy/blob/v3.13.15/README.md?plain=1#L473-L477), and it tells the action which variables should be sent to Heroku.
+3. Add the flag to `vite-env.d.ts`, `app/schema/env.ts`, and `app/utils/env.ts`.
+4. Check it in code with `env.myFeature === "ON"`. Be sure to use `ON` in all caps. Any other value, such as `true` or `on`, leaves the feature off.
+
+We provide a test utility `withFeature` for unit testing feature flag behavior. To use it in tests, add it to the `FeatureFlag` type in `app/test-utils/feature-flags.ts`, then test both states with `withFeature("myFeature", "ON")` and `withFeature("myFeature", "OFF")`.
+
+Here are some recent PRs that you can use as a guide:
+- [#670](https://github.com/NYCPlanning/ae-cp-map/pull/670) adds the flag (steps 1–3)
+- [#671](https://github.com/NYCPlanning/ae-cp-map/pull/671) uses it to hide a page and tests both states (steps 4–5)
+
+Flags are required, so the app will error if you do not have one defined locally. After pulling, add it to your `.env` and restart the app.
 
 ### Turning a flag on or off
 
@@ -90,52 +119,10 @@ Change the flag's value in the environment's workflow file, then deploy:
 | Staging | [`staging.yml`](.github/workflows/staging.yml) | Merge to `main` (deploys automatically) |
 | Production | [`production.yml`](.github/workflows/production.yml) | Merge to `main`, then run the production workflow (requires approval) |
 
-In the workflow files, flag names start with `HD_`. This prefix is required by the [GitHub Action we use to deploy to Heroku](https://github.com/akhileshns/heroku-deploy/blob/v3.13.15/README.md?plain=1#L473-L477), not by Heroku itself. It tells the action which variables to send to Heroku, and the action removes it before saving them. Without the prefix, the variable never reaches Heroku.
+### Typical workflow to release features
 
-```yaml
-HD_VITE_PRINT_MAP_FEATURE: ON
-```
-
-In `.env`, leave off the `HD_`:
-
-```
-VITE_PRINT_MAP_FEATURE=ON
-```
-
-Use `ON` in all caps. Any other value, such as `true` or `on`, leaves the feature off.
-
-### How values reach the app
-
-Our deployed apps run on Heroku, which stores environment variables as "config vars". On each deploy:
-
-1. The [deploy action](https://github.com/akhileshns/heroku-deploy/blob/v3.13.15/index.js#L37-L56) takes every variable in the workflow file that starts with `HD_`, removes the prefix, and saves it as a Heroku config var. This overwrites the existing value.
-2. The action pushes the code to Heroku, which builds the app.
-3. Vite writes the `VITE_` values into the built code.
-
-This means:
-
-- **Change flags in the workflow file, not in Heroku.** Changing a `VITE_` config var in Heroku doesn't rebuild the app, and the next deploy overwrites it.
-- **Config vars show what was last set, not always what's live.** If someone edits one in Heroku, the site keeps the old value until the next build.
-- **Deleting a flag from a workflow file doesn't delete it from Heroku.** Remove the old config var in Heroku separately.
-- **Values stored in GitHub settings need a new commit to take effect.** This applies to values like `${{secrets.VITE_ZONING_API_URL}}`. Redeploying a commit that's already live updates the config var but normally doesn't rebuild the app.
-
-### Adding a flag
-
-1. Add `VITE_MY_FEATURE=OFF` to `sample.env` and set it in your own `.env`.
-2. Add `HD_VITE_MY_FEATURE` to all three workflow files.
-3. Add the flag to `vite-env.d.ts`, `app/schema/env.ts`, and `app/utils/env.ts`.
-4. Check it in code with `env.myFeature === "ON"`.
-5. To use it in tests, add it to the `FeatureFlag` type in `app/test-utils/feature-flags.ts`, then test both states with `withFeature("myFeature", "ON")` and `withFeature("myFeature", "OFF")`.
-
-Flags are required, so the app will fail with an error if one is missing. After pulling a new flag, add it to your `.env`.
-
-For an example, see the print map feature:
-- [#670](https://github.com/NYCPlanning/ae-cp-map/pull/670) adds the flag (steps 1–3)
-- [#671](https://github.com/NYCPlanning/ae-cp-map/pull/671) uses it to hide a page and tests both states (steps 4–5)
-
-### Releasing a feature
-
+0. Build the feature behind a flag.
 1. Turn the flag on in QA to get feedback.
 2. Turn it on in staging to check it alongside everything else in `main`.
-3. Turn it on in production to release it.
-4. Once it's stable, remove the flag and its checks from the code, the workflow files, and Heroku.
+3. Once approved by stakeholders / change management, turn it on in production to release the feature.
+4. After the feature is stable, remove the flag from code, .env, workflow files, and Heroku.
