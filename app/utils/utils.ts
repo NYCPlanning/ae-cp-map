@@ -2,6 +2,7 @@ import { compareAsc, format, getMonth, getYear } from "date-fns";
 import {
   useLocation,
   useNavigate,
+  useNavigation,
   useSearchParams,
   SetURLSearchParams,
 } from "react-router";
@@ -193,6 +194,22 @@ export function setNewSearchParams(
   }
 
   return newSearchParams;
+}
+
+/**
+ * useLatestSearchParams reads params from the URL.
+ * "latest" is important here because we want this to update based on
+ * what the user has clicked (future location)
+ * instead of waiting for the loaders to finish and update current URL.
+ */
+export function useLatestSearchParams() {
+  const { search: currentUrlParams } = useLocation();
+  const { location: nextLocation } = useNavigation();
+  const isNavigationInProgress = nextLocation !== undefined;
+
+  return new URLSearchParams(
+    isNavigationInProgress ? nextLocation.search : currentUrlParams,
+  );
 }
 
 export function useUpdateSearchParams(): [
