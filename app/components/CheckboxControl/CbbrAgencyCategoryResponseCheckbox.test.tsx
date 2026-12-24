@@ -1,53 +1,72 @@
-import {
-  CommunityBoardBudgetRequestAgencyCategoryResponse,
-  createCommunityBoardBudgetRequestAgencyCategoryResponse,
-} from "../../gen";
-import { CbbrAgencyCategoryResponseCheckbox } from ".";
-import { userEvent } from "@testing-library/user-event";
-import { act } from "react";
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { CbbrAgencyCategoryResponseCheckbox } from ".";
+
+const cbbrAgencyCategoryResponses = [
+  { id: 1, description: "Approved." },
+  { id: 2, description: "Denied." },
+  { id: 3, description: "Under review." },
+];
+
+const renderCheckboxes = (selectedIds: number[] | null) => {
+  const onSelectedIdsChange = vi.fn();
+  render(
+    <CbbrAgencyCategoryResponseCheckbox
+      cbbrAgencyCategoryResponses={cbbrAgencyCategoryResponses}
+      selectedIds={selectedIds}
+      onSelectedIdsChange={onSelectedIdsChange}
+    />,
+  );
+  return onSelectedIdsChange;
+};
+
+const getChecked = () =>
+  screen
+    .getAllByRole<HTMLInputElement>("checkbox")
+    .map(({ checked }) => checked);
 
 describe("CbbrAgencyCategoryResponseCheckbox", () => {
-  let cbbrAgencyCategoryResponses: Array<CommunityBoardBudgetRequestAgencyCategoryResponse> =
-    [];
-  const id = 0;
-  beforeAll(() => {
-    cbbrAgencyCategoryResponses = Array.from(Array(1), () =>
-      createCommunityBoardBudgetRequestAgencyCategoryResponse({
-        id,
-      }),
-    );
+  it("checks every response when the filter is not applied", () => {
+    renderCheckboxes(null);
+
+    expect(getChecked()).toEqual([true, true, true, true]);
   });
 
-  it("should render community board budget request agency category responses checkbox form details and options", () => {
-    const updateSearchParams = vi.fn();
-    render(
-      <CbbrAgencyCategoryResponseCheckbox
-        key={id}
-        onCheckedChange={updateSearchParams}
-        dismissWelcomeAndUpdateSearchParams={() => null}
-      />,
-    );
-    //TODO: Refactor tests to work with zustand store
-    // expect(screen.getByLabelText("Agency Response")).toBeInTheDocument();
-    // const cbbrAgencyCategoryResponse =
-    // cbbrAgencyCategoryResponses[0].description;
-    // expect(screen.getByText(cbbrAgencyCategoryResponse)).toBeInTheDocument();
+  it("checks only the selected responses", () => {
+    renderCheckboxes([2]);
+
+    expect(getChecked()).toEqual([true, false, true, false]);
   });
 
-  it("should set search params when community board budget request agency category responses is an empty array", async () => {
-    const updateSearchParams = vi.fn();
-    const firstCommunityBoardBudgetRequestAgencyCategoryResponseId =
-      cbbrAgencyCategoryResponses[0].id;
-    render(
-      <CbbrAgencyCategoryResponseCheckbox
-        onCheckedChange={updateSearchParams}
-        key={firstCommunityBoardBudgetRequestAgencyCategoryResponseId}
-        dismissWelcomeAndUpdateSearchParams={() => null}
-      />,
-    );
+  it("checks nothing when no response is selected", () => {
+    renderCheckboxes([]);
 
-    await act(() => userEvent.click(screen.getAllByRole("checkbox")[1]));
-    // expect(updateSearchParams).toHaveBeenCalledWith("0");
+    expect(getChecked()).toEqual([false, false, false, false]);
+  });
+
+  it("selects and unselects a response", async () => {
+    const onSelectedIdsChange = renderCheckboxes([2]);
+
+    await userEvent.click(screen.getByText("Approved"));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([2, 1]);
+
+    await userEvent.click(screen.getByText("Denied"));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("unselects everything when everything is selected", async () => {
+    const onSelectedIdsChange = renderCheckboxes(null);
+
+    await userEvent.click(screen.getByText("Select All"));
+
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("selects everything when only some responses are selected", async () => {
+    const onSelectedIdsChange = renderCheckboxes([2]);
+
+    await userEvent.click(screen.getByText("Select All"));
+
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(null);
   });
 });

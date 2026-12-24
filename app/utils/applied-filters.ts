@@ -118,3 +118,24 @@ export function getAppliedFilters(
 export function useAppliedFilters() {
   return getAppliedFilters(useLatestSearchParams());
 }
+
+/**
+ * Selects or unselects one option of a filter. Selecting every option is the
+ * same as not applying the filter, so it returns null.
+ *
+ * @example
+ * toggleFilterOption(null, "City", ["City", "State"]); // ["State"]
+ * toggleFilterOption(["State"], "State", ["City", "State"]); // []
+ * toggleFilterOption(["State"], "City", ["City", "State"]); // null
+ */
+export function toggleFilterOption<T>(
+  selected: T[] | null,
+  option: T,
+  options: readonly T[],
+): T[] | null {
+  const current = selected ?? [...options];
+  const next = current.includes(option)
+    ? current.filter((item) => item !== option)
+    : [...current, option];
+  return options.every((item) => next.includes(item)) ? null : next;
+}

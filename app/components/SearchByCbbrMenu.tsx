@@ -5,21 +5,14 @@ import {
   AccordionPanel,
   Text,
 } from "@nycplanning/streetscape";
-import {
-  useUpdateSearchParams,
-  useDismissWelcomeAndUpdateSearchParams,
-} from "../utils/utils";
+import { useAppliedFilters } from "../utils/applied-filters";
+import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
   Agency,
   CommunityBoardBudgetRequestAgencyCategoryResponse,
   CommunityBoardBudgetRequestNeedGroup,
   CommunityBoardBudgetRequestPolicyArea,
 } from "../gen";
-import {
-  CommunityBoardBudgetRequestAgencyInitials,
-  CommunityBoardBudgetRequestNeedGroupId,
-  CommunityBoardBudgetRequestPolicyAreaId,
-} from "../utils/types";
 import { ClearFilterBtn } from "./ClearFilter";
 import {
   CommunityBoardBudgetRequestPolicyAreaDropdown,
@@ -27,13 +20,12 @@ import {
   CommunityBoardBudgetRequestAgencyDropdown,
 } from "./DropdownControl";
 import { CbbrAgencyCategoryResponseCheckbox } from "./CheckboxControl";
-import { useStore } from "~/store";
 
 export interface SearchByCbbrMenuProps {
   cbbrPolicyAreas: Array<CommunityBoardBudgetRequestPolicyArea> | null;
   cbbrNeedGroups: Array<CommunityBoardBudgetRequestNeedGroup> | null;
   cbbrAgencies: Array<Agency> | null;
-  cbbrAgencyCategoryResponses: Array<CommunityBoardBudgetRequestAgencyCategoryResponse> | null;
+  cbbrAgencyCategoryResponses: Array<CommunityBoardBudgetRequestAgencyCategoryResponse>;
   onClear: () => void;
   updateFiltersAccordion: () => void;
   isLayerVisible: boolean;
@@ -48,36 +40,20 @@ export const SearchByCbbrMenu = ({
   updateFiltersAccordion,
   isLayerVisible,
 }: SearchByCbbrMenuProps) => {
-  const [searchParams] = useUpdateSearchParams();
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const cbbrPolicyAreaId = searchParams.get(
-    "cbbrPolicyAreaId",
-  ) as CommunityBoardBudgetRequestPolicyAreaId;
-  const cbbrNeedGroupId = searchParams.get(
-    "cbbrNeedGroupId",
-  ) as CommunityBoardBudgetRequestNeedGroupId;
-  const cbbrAgencyInitials = searchParams.get(
-    "cbbrAgencyInitials",
-  ) as CommunityBoardBudgetRequestAgencyInitials;
-  const cbbrAgencyCategoryResponseIds = useStore(
-    (state) => state.cbbrAgencyCategoryResponseCheckboxes,
-  )
-    .filter((cb) => cb.checked === true)
-    .map((cb) => cb.id);
-  const updateCbbrAgencyCategoryResponseCheckboxById = useStore(
-    (state) => state.updateCbbrAgencyCategoryResponseCheckboxById,
-  );
+  const {
+    cbbrPolicyAreaId,
+    cbbrNeedGroupId,
+    cbbrAgencyInitials,
+    cbbrAgencyCategoryResponseIds,
+  } = useAppliedFilters();
 
   const appliedFilters: number[] = [
     cbbrPolicyAreaId !== null ? 1 : 0,
     cbbrNeedGroupId !== null ? 1 : 0,
     cbbrAgencyInitials !== null ? 1 : 0,
-    cbbrAgencyCategoryResponseIds !== null &&
-    cbbrAgencyCategoryResponses !== null &&
-    cbbrAgencyCategoryResponseIds.length < cbbrAgencyCategoryResponses.length
-      ? cbbrAgencyCategoryResponseIds.length
-      : 0,
+    cbbrAgencyCategoryResponseIds?.length ?? 0,
   ];
   const appliedFilterCount = appliedFilters.reduce(
     (acc, curr) => acc + curr,
@@ -128,7 +104,7 @@ export const SearchByCbbrMenu = ({
           ariaLabel="Reset all Community Board Capital Budget Requests filters"
         />
         <CommunityBoardBudgetRequestPolicyAreaDropdown
-          selectValue={cbbrPolicyAreaId}
+          selectValue={cbbrPolicyAreaId?.toString() ?? null}
           cbbrPolicyAreas={cbbrPolicyAreas}
           onSelectValueChange={(value) => {
             dismissWelcomeAndUpdateSearchParams(
@@ -138,7 +114,7 @@ export const SearchByCbbrMenu = ({
           }}
         />
         <CommunityBoardBudgetRequestNeedGroupDropdown
-          selectValue={cbbrNeedGroupId}
+          selectValue={cbbrNeedGroupId?.toString() ?? null}
           cbbrNeedGroups={cbbrNeedGroups}
           onSelectValueChange={(value) => {
             dismissWelcomeAndUpdateSearchParams(
@@ -158,41 +134,14 @@ export const SearchByCbbrMenu = ({
           }}
         />
         <CbbrAgencyCategoryResponseCheckbox
-          onCheckedChange={(value) => {
-            if (value === null)
-              throw new Error(
-                "Unexpected null for agency category response id",
-              );
-            let nextValue: Array<number> | null;
-            if (cbbrAgencyCategoryResponseIds === null) {
-              nextValue = [parseInt(value)];
-            } else if (
-              cbbrAgencyCategoryResponseIds.includes(parseInt(value))
-            ) {
-              const removedValue = cbbrAgencyCategoryResponseIds.filter(
-                (item) => item !== parseInt(value),
-              );
-              nextValue = removedValue.length === 0 ? null : removedValue;
-            } else {
-              nextValue = cbbrAgencyCategoryResponseIds.concat([
-                parseInt(value),
-              ]);
-            }
-            updateCbbrAgencyCategoryResponseCheckboxById(parseInt(value));
+          cbbrAgencyCategoryResponses={cbbrAgencyCategoryResponses}
+          selectedIds={cbbrAgencyCategoryResponseIds}
+          onSelectedIdsChange={(selectedIds) => {
             dismissWelcomeAndUpdateSearchParams(
               "/community-board-budget-requests",
-              {
-                cbbrAgencyCategoryResponseIds:
-                  nextValue === null ||
-                  nextValue.length === cbbrAgencyCategoryResponses?.length
-                    ? null
-                    : String(nextValue),
-              },
+              { cbbrAgencyCategoryResponseIds: selectedIds },
             );
           }}
-          dismissWelcomeAndUpdateSearchParams={
-            dismissWelcomeAndUpdateSearchParams
-          }
         />
       </AccordionPanel>
     </AccordionItem>

@@ -5,7 +5,11 @@ import {
   type LoaderFunction,
   useSearchParams,
 } from "react-router";
-import { getAppliedFilters, useAppliedFilters } from "./applied-filters";
+import {
+  getAppliedFilters,
+  toggleFilterOption,
+  useAppliedFilters,
+} from "./applied-filters";
 
 describe("getAppliedFilters", () => {
   it("returns null and the housing growth defaults when the URL has no filters", () => {
@@ -115,5 +119,26 @@ describe("useAppliedFilters", () => {
     await userEvent.click(button);
 
     expect(button).toHaveTextContent("Non-public");
+  });
+});
+
+describe("toggleFilterOption", () => {
+  const options = ["City", "State", "Federal"];
+
+  it("unselects one option when the filter is not applied", () => {
+    expect(toggleFilterOption(null, "City", options)).toEqual([
+      "State",
+      "Federal",
+    ]);
+  });
+
+  it("returns an empty list when the last option is unselected", () => {
+    expect(toggleFilterOption(["City"], "City", options)).toEqual([]);
+  });
+
+  it("returns null when every option is selected", () => {
+    expect(
+      toggleFilterOption(["City", "State"], "Federal", options),
+    ).toBeNull();
   });
 });

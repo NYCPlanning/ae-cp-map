@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useLocation, useRouteLoaderData } from "react-router";
 import { env } from "~/utils/env";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
 import {
   ExportDataModalProps,
   ExportDataModalSelectedDownloadOptionsProps,
@@ -187,7 +188,6 @@ export function ExportDataModal() {
     clearCapitalProjectFilters,
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
-    cbbrAgencyCategoryResponseCheckboxes,
     facilityCategoryCheckboxes,
     facilityJurisdictionCheckboxes,
     facilityTypeCheckboxes,
@@ -196,6 +196,9 @@ export function ExportDataModal() {
   const onOpen = () => setIsOpen(true);
   const onClose = () => setIsOpen(false);
   const [searchParams] = useSearchParams();
+  const {
+    cbbrAgencyCategoryResponseIds: cbbrAgencyCategoryResponseIdsFromUrl,
+  } = useAppliedFilters();
   const { pathname } = useLocation();
 
   // Set the options when the Download Modal is opened
@@ -235,9 +238,8 @@ export function ExportDataModal() {
     );
 
     // Get CBBR URL page parameters
-    const cbbrAgencyCategoryResponseIdsFromQueryParams = searchParams.get(
-      "cbbrAgencyCategoryResponseIds",
-    );
+    const cbbrAgencyCategoryResponseIdsFromQueryParams =
+      searchParams.get("cbbrAgencyCategoryResponseIds") || null;
     const cbbrNeedGroupIdFromQueryParams = searchParams.get("cbbrNeedGroupId");
     const cbbrPolicyAreaIdFromQueryParams =
       searchParams.get("cbbrPolicyAreaId");
@@ -330,7 +332,7 @@ export function ExportDataModal() {
   const zeroTotalRecords =
     totalRecords[dataSetForExport] === 0 ||
     (dataSetForExport === "community-board-budget-requests" &&
-      !cbbrAgencyCategoryResponseCheckboxes.some((box) => box.checked)) ||
+      cbbrAgencyCategoryResponseIdsFromUrl?.length === 0) ||
     (dataSetForExport === "facilities" &&
       (!facilityCategoryCheckboxes.some((box) => box.checked) ||
         !facilityJurisdictionCheckboxes.some((box) => box.checked) ||

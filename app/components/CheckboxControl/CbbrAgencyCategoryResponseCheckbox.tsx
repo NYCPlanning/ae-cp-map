@@ -1,34 +1,22 @@
-import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
-import {
-  CommunityBoardBudgetRequestAgencyCategoryResponseId,
-  QueryParams,
-} from "../../utils/types";
+import type { CommunityBoardBudgetRequestAgencyCategoryResponse } from "~/gen";
+import { toggleFilterOption } from "~/utils/applied-filters";
 import { FilterCheckbox } from ".";
-import { useStore } from "~/store";
+import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
 
-export interface CommunityBoardBudgetRequestAgencyCategoryResponseProps {
-  onCheckedChange: (
-    value: CommunityBoardBudgetRequestAgencyCategoryResponseId,
-  ) => void;
-  dismissWelcomeAndUpdateSearchParams: (
-    newPath: string,
-    changes: QueryParams,
-  ) => void;
+export interface CbbrAgencyCategoryResponseCheckboxProps {
+  cbbrAgencyCategoryResponses: CommunityBoardBudgetRequestAgencyCategoryResponse[];
+  /** Null means that the filter is not applied, so every response is checked */
+  selectedIds: number[] | null;
+  onSelectedIdsChange: (selectedIds: number[] | null) => void;
 }
 
 export function CbbrAgencyCategoryResponseCheckbox({
-  onCheckedChange = () => null,
-  dismissWelcomeAndUpdateSearchParams,
-}: CommunityBoardBudgetRequestAgencyCategoryResponseProps) {
-  const cbbrAgencyCategoryResponseCheckboxes = useStore(
-    (state) => state.cbbrAgencyCategoryResponseCheckboxes,
-  );
-  const selectedCount = cbbrAgencyCategoryResponseCheckboxes.filter(
-    (c) => c.checked === true,
-  ).length;
-  const updateAllCbbrAgencyCategoryResponseCheckboxesByValue = useStore(
-    (state) => state.updateAllCbbrAgencyCategoryResponseCheckboxesByValue,
-  );
+  cbbrAgencyCategoryResponses,
+  selectedIds,
+  onSelectedIdsChange,
+}: CbbrAgencyCategoryResponseCheckboxProps) {
+  const isEveryIdSelected = selectedIds === null;
+  const allIds = cbbrAgencyCategoryResponses.map(({ id }) => id);
 
   return (
     <FilterCheckboxGroup
@@ -42,39 +30,24 @@ export function CbbrAgencyCategoryResponseCheckbox({
         key={"all"}
         checkboxValue={"all"}
         checkboxLabel={"Select All"}
-        isChecked={selectedCount > 0}
-        isIndeterminate={
-          selectedCount > 0 &&
-          selectedCount !== cbbrAgencyCategoryResponseCheckboxes.length
+        isChecked={isEveryIdSelected || selectedIds.length > 0}
+        isIndeterminate={!isEveryIdSelected && selectedIds.length > 0}
+        onCheckedChange={() =>
+          onSelectedIdsChange(isEveryIdSelected ? [] : null)
         }
-        onCheckedChange={() => {
-          if (selectedCount !== cbbrAgencyCategoryResponseCheckboxes.length) {
-            updateAllCbbrAgencyCategoryResponseCheckboxesByValue(true);
-          } else {
-            updateAllCbbrAgencyCategoryResponseCheckboxesByValue(false);
-          }
-          dismissWelcomeAndUpdateSearchParams(
-            "/community-board-budget-requests",
-            {
-              cbbrAgencyCategoryResponseIds: null,
-            },
-          );
-        }}
       />
-      {cbbrAgencyCategoryResponseCheckboxes.map((cbbrACR) => {
-        return (
-          <FilterCheckbox
-            key={cbbrACR.id}
-            checkboxValue={cbbrACR.id}
-            checkboxLabel={cbbrACR.description.replace(".", "")}
-            isChecked={cbbrACR.checked}
-            onCheckedChange={(value) => {
-              onCheckedChange(String(value));
-            }}
-            indentLevel={1}
-          />
-        );
-      })}
+      {cbbrAgencyCategoryResponses.map(({ id, description }) => (
+        <FilterCheckbox
+          key={id}
+          checkboxValue={id}
+          checkboxLabel={description.replace(".", "")}
+          isChecked={isEveryIdSelected || selectedIds.includes(id)}
+          onCheckedChange={() =>
+            onSelectedIdsChange(toggleFilterOption(selectedIds, id, allIds))
+          }
+          indentLevel={1}
+        />
+      ))}
     </FilterCheckboxGroup>
   );
 }
