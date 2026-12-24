@@ -18,6 +18,7 @@ import {
 } from "../../utils/types";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
 
 const { zoningApiUrl } = env;
 export interface FacilityProperties {
@@ -75,19 +76,10 @@ export function useFacilitiesLayer({
       ? [undefined, undefined]
       : pin.split(",").map((d) => parseFloat(d));
 
-  const facilityOversightAgency = searchParams.get("facilityOversightAgency");
+  const { facilityTypes, facilityOversightAgency, facilityJurisdictions } =
+    useAppliedFilters();
 
-  const {
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
-    facilitySubgroupCheckboxes,
-  } = useStore((state) => state);
-  const facilityJurisdictionIds = facilityJurisdictionCheckboxes
-    .filter((fj) => fj.checked === true)
-    .map((fj) => fj.name);
-  const facilityTypeIds = facilityTypeCheckboxes
-    .filter((ft) => ft.checked === true)
-    .map((ft) => ft.name);
+  const { facilitySubgroupCheckboxes } = useStore((state) => state);
   const facilitySubgroupIds = facilitySubgroupCheckboxes
     .filter((fs) => fs.checked === true)
     .map((fs) => fs.id);
@@ -134,28 +126,15 @@ export function useFacilitiesLayer({
         properties.overseeingAgencyInitials !== facilityOversightAgency
       )
         return 0;
-      if (
-        properties.facilityOperatorType === undefined &&
-        !facilityTypeIds.includes("Not specified")
-      )
+      const facilityType = (properties.facilityOperatorType ??
+        "Not specified") as FacilityType;
+      if (facilityTypes !== null && !facilityTypes.includes(facilityType))
         return 0;
+      const facilityJurisdiction = (properties.facilityJurisdiction ??
+        "Not specified") as FacilityJurisdiction;
       if (
-        properties.facilityOperatorType !== undefined &&
-        !facilityTypeIds.includes(
-          properties.facilityOperatorType as FacilityType,
-        )
-      )
-        return 0;
-      if (
-        properties.facilityJurisdiction === undefined &&
-        !facilityJurisdictionIds.includes("Not specified")
-      )
-        return 0;
-      if (
-        properties.facilityJurisdiction !== undefined &&
-        !facilityJurisdictionIds.includes(
-          properties.facilityJurisdiction as FacilityJurisdiction,
-        )
+        facilityJurisdictions !== null &&
+        !facilityJurisdictions.includes(facilityJurisdiction)
       )
         return 0;
       if (!facilitySubgroupIds.includes(properties.categorySubgroupId))
@@ -167,9 +146,9 @@ export function useFacilitiesLayer({
       getIcon: [facilityId, hoveredFacility],
       onHover: hoveredFacility,
       getFilterValue: [
-        facilityTypeIds,
+        facilityTypes,
         facilityOversightAgency,
-        facilityJurisdictionIds,
+        facilityJurisdictions,
         facilitySubgroupIds,
       ],
     },

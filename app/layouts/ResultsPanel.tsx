@@ -92,6 +92,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     cbbrNeedGroupId,
     cbbrAgencyInitials,
     cbbrAgencyCategoryResponseIds,
+    facilityTypes,
+    facilityOversightAgency,
+    facilityJurisdictions,
   } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
@@ -224,11 +227,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const facilityOffset = (facilitiesPage - 1) * itemsPerPage;
-  const facilityJurisdictions = url.searchParams.get("facilityJurisdictions");
-  const facilityTypes = url.searchParams.get("facilityTypes");
-  const facilityOversightAgency = url.searchParams.get(
-    "facilityOversightAgency",
-  );
   const facilityCategoryIds = url.searchParams.get("facilityCategoryIds");
   const facilityGroupIds = url.searchParams.get("facilityGroupIds");
   const facilitySubgroupIds = url.searchParams.get("facilitySubgroupIds");
@@ -251,20 +249,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       lat !== undefined
         ? { geometry: "Point", buffer, lats: [lat], lons: [lon] }
         : {}),
-      facilityJurisdictions:
-        facilityJurisdictions === null
-          ? undefined
-          : (facilityJurisdictions.split(
-              ",",
-            ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[]),
-      facilityOperatorTypes:
-        facilityTypes === null
-          ? undefined
-          : (facilityTypes.split(
-              ",",
-            ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[]),
-      facilityOversightAgency:
-        facilityOversightAgency === null ? undefined : facilityOversightAgency,
+      facilityJurisdictions: getApiList(
+        facilityJurisdictions,
+      ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[],
+      facilityOperatorTypes: getApiList(
+        facilityTypes,
+      ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[],
+      facilityOversightAgency: facilityOversightAgency ?? undefined,
       facilityCategoryIds:
         facilityCategoryIds === null
           ? undefined
@@ -311,18 +302,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ResultsPanel() {
-  const {
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
-    facilitySubgroupCheckboxes,
-  } = useStore((state) => state);
+  const { facilitySubgroupCheckboxes } = useStore((state) => state);
 
-  const { cbbrAgencyCategoryResponseIds } = useAppliedFilters();
+  const {
+    cbbrAgencyCategoryResponseIds,
+    facilityTypes,
+    facilityJurisdictions,
+  } = useAppliedFilters();
   const zeroCBBRs = cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
-    !facilityJurisdictionCheckboxes.some((c) => c.checked === true) ||
-    !facilityTypeCheckboxes.some((c) => c.checked === true) ||
+    facilityJurisdictions?.length === 0 ||
+    facilityTypes?.length === 0 ||
     !facilitySubgroupCheckboxes.some((c) => c.checked === true);
 
   const {

@@ -189,16 +189,12 @@ export function ExportDataModal() {
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
     facilityCategoryCheckboxes,
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
   } = useStore((state) => state);
   const [isOpen, setIsOpen] = useState(false);
   const onOpen = () => setIsOpen(true);
   const onClose = () => setIsOpen(false);
   const [searchParams] = useSearchParams();
-  const {
-    cbbrAgencyCategoryResponseIds: cbbrAgencyCategoryResponseIdsFromUrl,
-  } = useAppliedFilters();
+  const appliedFilters = useAppliedFilters();
   const { pathname } = useLocation();
 
   // Set the options when the Download Modal is opened
@@ -248,13 +244,12 @@ export function ExportDataModal() {
 
     // Get Facility URL page parameters
     const facilityOperatorTypesFromQueryParams =
-      searchParams.get("facilityTypes");
+      searchParams.get("facilityTypes") || null;
     const facilityOversightAgencyFromQueryParams = searchParams.get(
       "facilityOversightAgency",
     );
-    const facilityJurisdictionsFromQueryParams = searchParams.get(
-      "facilityJurisdictions",
-    );
+    const facilityJurisdictionsFromQueryParams =
+      searchParams.get("facilityJurisdictions") || null;
     const facilityCategoryIdsFromQueryParams = searchParams.get(
       "facilityCategoryIds",
     );
@@ -332,11 +327,11 @@ export function ExportDataModal() {
   const zeroTotalRecords =
     totalRecords[dataSetForExport] === 0 ||
     (dataSetForExport === "community-board-budget-requests" &&
-      cbbrAgencyCategoryResponseIdsFromUrl?.length === 0) ||
+      appliedFilters.cbbrAgencyCategoryResponseIds?.length === 0) ||
     (dataSetForExport === "facilities" &&
       (!facilityCategoryCheckboxes.some((box) => box.checked) ||
-        !facilityJurisdictionCheckboxes.some((box) => box.checked) ||
-        !facilityTypeCheckboxes.some((box) => box.checked)));
+        appliedFilters.facilityJurisdictions?.length === 0 ||
+        appliedFilters.facilityTypes?.length === 0));
 
   return (
     <>

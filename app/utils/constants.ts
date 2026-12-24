@@ -1,4 +1,22 @@
-import type { SupportingLayerSliceProps } from "./types";
+import type {
+  FacilityJurisdiction,
+  FacilityType,
+  SupportingLayerSliceProps,
+} from "./types";
+
+export const FACILITY_TYPES: FacilityType[] = [
+  "Public",
+  "Non-public",
+  "Not specified",
+];
+
+export const FACILITY_JURISDICTIONS: FacilityJurisdiction[] = [
+  "City",
+  "State",
+  "Federal",
+  "County",
+  "Not specified",
+];
 
 export const FACILITY_CATEGORY_ID_COLORS = new Map<number, string>([
   [1, "#F0CB32"],

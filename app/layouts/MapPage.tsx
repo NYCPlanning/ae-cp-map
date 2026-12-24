@@ -41,13 +41,7 @@ import {
 } from "../gen";
 import { SearchByAttributeMenu } from "../components/SearchByAttributeMenu";
 import { env } from "../utils/env";
-import {
-  BoroughId,
-  BoundaryId,
-  BoundaryType,
-  FacilityType,
-  FacilityJurisdiction,
-} from "../utils/types";
+import { BoroughId, BoundaryId, BoundaryType } from "../utils/types";
 import { HowToUseThisTool } from "../components/AdminDropdownContent/HowToUseThisTool";
 import {
   CapitalProjectLayerToggle,
@@ -71,18 +65,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const boroughId = url.searchParams.get("boroughId") as BoroughId;
   const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
     getAppliedFilters(url.searchParams);
-  const facilityTypesParam = url.searchParams.get("facilityTypes");
-  const facilityTypes =
-    facilityTypesParam === null
-      ? []
-      : (facilityTypesParam.split(",") as FacilityType[]);
-  const facilityJurisdictionsParam = url.searchParams.get(
-    "facilityJurisdictions",
-  );
-  const facilityJurisdictions =
-    facilityJurisdictionsParam === null
-      ? []
-      : (facilityJurisdictionsParam.split(",") as FacilityJurisdiction[]);
   const facilityCategoryIdsParam = url.searchParams.get("facilityCategoryIds");
   const facilityCategoryIds =
     facilityCategoryIdsParam === null
@@ -98,10 +80,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     facilitySubgroupIdsParam === null
       ? []
       : facilitySubgroupIdsParam.split(",").map((id) => parseInt(id));
-
-  const facilityOversightAgency = url.searchParams.get(
-    "facilityOversightAgency",
-  );
 
   const { managingAgencies } = await findCapitalProjectManagingAgencies({
     baseURL: `${env.zoningApiUrl}/api`,
@@ -170,10 +148,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrNeedGroups,
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
-        facilityTypes,
-        facilityOversightAgency,
         facilityAgencies,
-        facilityJurisdictions,
         facilityCategoriesList,
         facilityCategoryIds,
         facilityGroupIds,
@@ -197,10 +172,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrNeedGroups,
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
-        facilityTypes,
-        facilityOversightAgency,
         facilityAgencies,
-        facilityJurisdictions,
         facilityCategoriesList,
         facilityCategoryIds,
         facilityGroupIds,
@@ -223,10 +195,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       cbbrNeedGroups,
       cbbrAgencies,
       cbbrAgencyCategoryResponses,
-      facilityTypes,
-      facilityOversightAgency,
       facilityAgencies,
-      facilityJurisdictions,
       facilityCategoriesList,
       facilityCategoryIds,
       facilityGroupIds,
@@ -244,10 +213,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     cbbrNeedGroups,
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
-    facilityTypes,
-    facilityOversightAgency,
     facilityAgencies,
-    facilityJurisdictions,
     facilityCategoriesList,
     facilityCategoryIds,
     facilityGroupIds,
@@ -289,10 +255,7 @@ export default function MapPage() {
     cbbrNeedGroups,
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
-    facilityTypes,
-    facilityOversightAgency,
     facilityAgencies,
-    facilityJurisdictions,
     facilityCategoriesList,
     facilityCategoryIds,
     facilityGroupIds,
@@ -300,27 +263,11 @@ export default function MapPage() {
   } = useLoaderData<typeof loader>();
 
   const {
-    initializeFacilityTypeCheckboxes,
-    initializeFacilityJurisdictionCheckboxes,
     initializeAllFacilityCategoryCheckboxes,
     updateAllFacilityCategoryCheckboxesByValue,
   } = useStore((state) => state);
 
   useEffect(() => {
-    initializeFacilityTypeCheckboxes({
-      checkboxes: ["Public", "Non-public", "Not specified"],
-      facilityTypes:
-        facilityTypes.length === 0
-          ? ["Public", "Non-public", "Not specified"]
-          : facilityTypes,
-    });
-    initializeFacilityJurisdictionCheckboxes({
-      checkboxes: ["City", "State", "Federal", "County", "Not specified"],
-      facilityJurisdictions:
-        facilityJurisdictions.length === 0
-          ? ["City", "State", "Federal", "County", "Not specified"]
-          : facilityJurisdictions,
-    });
     initializeAllFacilityCategoryCheckboxes({
       facilityCategoriesList,
       facilityCategoryIds,
@@ -349,20 +296,6 @@ export default function MapPage() {
   };
 
   const clearFacilityFilters = () => {
-    initializeFacilityTypeCheckboxes({
-      checkboxes: ["Public", "Non-public", "Not specified"],
-      facilityTypes: ["Public", "Non-public", "Not specified"],
-    });
-    initializeFacilityJurisdictionCheckboxes({
-      checkboxes: ["City", "State", "Federal", "County", "Not specified"],
-      facilityJurisdictions: [
-        "City",
-        "State",
-        "Federal",
-        "County",
-        "Not specified",
-      ],
-    });
     updateAllFacilityCategoryCheckboxesByValue(true);
     updateSearchParams({
       facilityTypes: null,
@@ -790,34 +723,6 @@ export default function MapPage() {
                               facilityOversightAgency: null,
                               facilityJurisdictions: null,
                             });
-                            initializeFacilityTypeCheckboxes({
-                              checkboxes: [
-                                "Public",
-                                "Non-public",
-                                "Not specified",
-                              ],
-                              facilityTypes: [
-                                "Public",
-                                "Non-public",
-                                "Not specified",
-                              ],
-                            });
-                            initializeFacilityJurisdictionCheckboxes({
-                              checkboxes: [
-                                "City",
-                                "State",
-                                "Federal",
-                                "County",
-                                "Not specified",
-                              ],
-                              facilityJurisdictions: [
-                                "City",
-                                "State",
-                                "Federal",
-                                "County",
-                                "Not specified",
-                              ],
-                            });
                           }}
                         >
                           Clear All
@@ -858,7 +763,6 @@ export default function MapPage() {
                             onClear={clearFacilityFilters}
                             updateFiltersAccordion={updateFiltersAccordion(3)}
                             facilityAgencies={facilityAgencies}
-                            facilityOversightAgency={facilityOversightAgency}
                             isLayerVisible={showFacilities}
                           />
                         </Box>
