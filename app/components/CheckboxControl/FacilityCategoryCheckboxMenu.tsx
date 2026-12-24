@@ -9,20 +9,44 @@ import {
   FormLabel,
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
-import { useStore } from "~/store";
+import type { FacilityCategory } from "~/gen";
+import { useAppliedFilters } from "~/utils/applied-filters";
+import {
+  getCategorySubgroupIds,
+  getFacilityCategoryFilters,
+  getSelectedSubgroupIds,
+} from "~/utils/facility-categories";
 
-export function FacilityCategoryCheckboxMenu() {
-  const {
-    facilityCategoryCheckboxes,
-    facilitySubgroupCheckboxes,
-    updateAllFacilityCategoryCheckboxesByValue,
-  } = useStore((state) => state);
+export interface FacilityCategoryCheckboxMenuProps {
+  facilityCategoriesList: FacilityCategory[];
+}
 
+export function FacilityCategoryCheckboxMenu({
+  facilityCategoriesList,
+}: FacilityCategoryCheckboxMenuProps) {
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const isSelectAllChecked = facilitySubgroupCheckboxes.some((c) => c.checked);
+  const allSubgroupIds = facilityCategoriesList.flatMap(getCategorySubgroupIds);
+  const selectedSubgroupIds = getSelectedSubgroupIds(
+    facilityCategoriesList,
+    useAppliedFilters(),
+  );
+  const isSelectAllChecked = selectedSubgroupIds.length > 0;
   const isSelectAllIndeterminate =
-    isSelectAllChecked && facilitySubgroupCheckboxes.some((c) => !c.checked);
+    isSelectAllChecked && selectedSubgroupIds.length < allSubgroupIds.length;
+
+  const updateSelection = (subgroupIds: number[], isSelected: boolean) => {
+    const otherIds = selectedSubgroupIds.filter(
+      (id) => !subgroupIds.includes(id),
+    );
+    dismissWelcomeAndUpdateSearchParams(
+      "/facilities",
+      getFacilityCategoryFilters(
+        facilityCategoriesList,
+        isSelected ? [...otherIds, ...subgroupIds] : otherIds,
+      ),
+    );
+  };
 
   return (
     <FormControl
@@ -58,14 +82,7 @@ export function FacilityCategoryCheckboxMenu() {
                   isChecked={isSelectAllChecked}
                   isIndeterminate={isSelectAllIndeterminate}
                   onCheckedChange={() => {
-                    updateAllFacilityCategoryCheckboxesByValue(
-                      !isSelectAllChecked,
-                    );
-                    dismissWelcomeAndUpdateSearchParams("/facilities", {
-                      facilityCategoryIds: null,
-                      facilityGroupIds: null,
-                      facilitySubgroupIds: null,
-                    });
+                    updateSelection(allSubgroupIds, !isSelectAllChecked);
                   }}
                 />
                 <AccordionIcon />
@@ -76,10 +93,12 @@ export function FacilityCategoryCheckboxMenu() {
                 paddingLeft={0}
                 flexDirection={"column"}
               >
-                {facilityCategoryCheckboxes.map((facilityCategoryCheckbox) => (
+                {facilityCategoriesList.map((category) => (
                   <FacilityCategoryCheckbox
-                    key={`category-${facilityCategoryCheckbox.id}`}
-                    facilityCategoryCheckbox={facilityCategoryCheckbox}
+                    key={`category-${category.id}`}
+                    category={category}
+                    selectedSubgroupIds={selectedSubgroupIds}
+                    onSelectionChange={updateSelection}
                   />
                 ))}
               </AccordionPanel>

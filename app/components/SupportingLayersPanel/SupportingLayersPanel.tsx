@@ -25,6 +25,7 @@ import {
   HousingLayerQueryParams,
   SupportingLayerParamKey,
 } from "~/utils/types";
+import { useAppliedFilters } from "~/utils/applied-filters";
 
 export function SupportingLayersPanel({
   isExpanded,
@@ -40,18 +41,7 @@ export function SupportingLayersPanel({
     supportingLayersParam === null
       ? []
       : (supportingLayersParam.split(",") as SupportingLayerParamKey[]);
-  const housingData =
-    searchParams.get("housingData") === null
-      ? "cd"
-      : (searchParams.get(
-          "housingData",
-        ) as HousingLayerQueryParams["housingData"]);
-  const housingRange =
-    searchParams.get("housingRange") === null
-      ? "projected"
-      : (searchParams.get(
-          "housingRange",
-        ) as HousingLayerQueryParams["housingRange"]);
+  const { housingData, housingRange } = useAppliedFilters();
 
   return (
     <VStack

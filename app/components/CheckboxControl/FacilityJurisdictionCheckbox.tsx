@@ -1,19 +1,19 @@
-import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
-import { FacilityJurisdiction } from "../../utils/types";
+import { toggleFilterOption } from "~/utils/applied-filters";
+import { FACILITY_JURISDICTIONS } from "~/utils/constants";
+import type { FacilityJurisdiction } from "~/utils/types";
 import { FilterCheckbox } from ".";
-import { useStore } from "~/store";
+import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
 
-export interface FacilityJurisdictionProps {
-  onCheckedChange: (value: FacilityJurisdiction | null) => void;
+export interface FacilityJurisdictionCheckboxProps {
+  /** Null means that the filter is not applied, so every option is checked */
+  selected: FacilityJurisdiction[] | null;
+  onSelectedChange: (selected: FacilityJurisdiction[] | null) => void;
 }
 
 export function FacilityJurisdictionCheckbox({
-  onCheckedChange = () => null,
-}: FacilityJurisdictionProps) {
-  const facilityJurisdictionCheckboxes = useStore(
-    (state) => state.facilityJurisdictionCheckboxes,
-  );
-
+  selected,
+  onSelectedChange,
+}: FacilityJurisdictionCheckboxProps) {
   return (
     <FilterCheckboxGroup
       formId="facilityJurisdiction"
@@ -23,19 +23,19 @@ export function FacilityJurisdictionCheckbox({
       fontSize={"xs"}
       tooltip={"The government level that oversees the facility."}
     >
-      {facilityJurisdictionCheckboxes.map((facilityJurisdiction) => {
-        return (
-          <FilterCheckbox
-            key={facilityJurisdiction.name}
-            checkboxValue={facilityJurisdiction.name}
-            checkboxLabel={facilityJurisdiction.name}
-            isChecked={facilityJurisdiction.checked}
-            onCheckedChange={(value) => {
-              onCheckedChange(value as FacilityJurisdiction);
-            }}
-          />
-        );
-      })}
+      {FACILITY_JURISDICTIONS.map((option) => (
+        <FilterCheckbox
+          key={option}
+          checkboxValue={option}
+          checkboxLabel={option}
+          isChecked={selected === null || selected.includes(option)}
+          onCheckedChange={() =>
+            onSelectedChange(
+              toggleFilterOption(selected, option, FACILITY_JURISDICTIONS),
+            )
+          }
+        />
+      ))}
     </FilterCheckboxGroup>
   );
 }

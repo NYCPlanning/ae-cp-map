@@ -2,6 +2,7 @@ import { compareAsc, format, getMonth, getYear } from "date-fns";
 import {
   useLocation,
   useNavigate,
+  useNavigation,
   useSearchParams,
   SetURLSearchParams,
 } from "react-router";
@@ -195,25 +196,47 @@ export function setNewSearchParams(
   return newSearchParams;
 }
 
+/**
+ * Reads the search params from the URL. The URL only changes once the loaders
+ * finish, so while they run this reads the params that the app is navigating to.
+ */
+export function useLatestSearchParams() {
+  const { search: currentUrlParams } = useLocation();
+  const { location: nextLocation } = useNavigation();
+  const isNavigationInProgress = nextLocation !== undefined;
+
+  return new URLSearchParams(
+    isNavigationInProgress ? nextLocation.search : currentUrlParams,
+  );
+}
+
+// React Router updates the page at a low priority by default. That's too late for
+// a checkbox to respond to a click, or for the next click to see this one.
+const SHOW_CHANGES_IMMEDIATELY = { flushSync: true };
+
 export function useUpdateSearchParams(): [
   URLSearchParams,
   (changes: QueryParams) => void,
   SetURLSearchParams,
 ] {
   const [searchParams, setSearchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const navigate = useNavigate();
   const updateSearchParams = (changes: QueryParams) => {
-    navigate({
-      search: setNewSearchParams(searchParams, changes)
-        .toString()
-        .replace(/%2C/g, ","),
-    });
+    navigate(
+      {
+        search: setNewSearchParams(latestSearchParams, changes)
+          .toString()
+          .replace(/%2C/g, ","),
+      },
+      SHOW_CHANGES_IMMEDIATELY,
+    );
   };
   return [searchParams, updateSearchParams, setSearchParams];
 }
 
 export function useDismissWelcomeAndUpdateSearchParams() {
-  const [searchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dismissWelcomeAndUpdateSearchParams = (
@@ -221,23 +244,55 @@ export function useDismissWelcomeAndUpdateSearchParams() {
     changes: QueryParams,
   ) => {
     if (pathname === "/") {
-      const nextSearchParams = setNewSearchParams(searchParams, changes);
+      const nextSearchParams = setNewSearchParams(latestSearchParams, changes);
       navigate(
         {
           pathname: newPath,
           search: nextSearchParams.toString().replace(/%2C/g, ","),
         },
-        { replace: true },
+        { replace: true, ...SHOW_CHANGES_IMMEDIATELY },
       );
     } else {
-      navigate({
-        search: setNewSearchParams(searchParams, changes)
-          .toString()
-          .replace(/%2C/g, ","),
-      });
+      navigate(
+        {
+          search: setNewSearchParams(latestSearchParams, changes)
+            .toString()
+            .replace(/%2C/g, ","),
+        },
+        SHOW_CHANGES_IMMEDIATELY,
+      );
     }
   };
   return dismissWelcomeAndUpdateSearchParams;
+}
+
+/**
+ * Splits a comma-separated search param into a list of strings. An empty param
+ * is an empty list.
+ *
+ * @example
+ * splitSearchParam("Public,Non-public"); // ["Public", "Non-public"]
+ * splitSearchParam(""); // []
+ * splitSearchParam(null); // null
+ */
+export function splitSearchParam<T extends string = string>(
+  param: string | null,
+) {
+  if (param === null) return null;
+  return param === "" ? [] : (param.split(",") as T[]);
+}
+
+/**
+ * Splits a comma-separated search param into a list of numbers. An empty param
+ * is an empty list.
+ *
+ * @example
+ * splitNumericSearchParam("1,20"); // [1, 20]
+ * splitNumericSearchParam(""); // []
+ * splitNumericSearchParam(null); // null
+ */
+export function splitNumericSearchParam(param: string | null) {
+  return splitSearchParam(param)?.map((value) => parseInt(value)) ?? null;
 }
 
 export function getMapLayers(layerParams: string | null) {

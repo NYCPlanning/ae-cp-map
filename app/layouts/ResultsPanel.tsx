@@ -37,6 +37,8 @@ import {
 } from "@nycplanning/streetscape";
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
+import { getAppliedFilters, useAppliedFilters } from "~/utils/applied-filters";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -50,7 +52,6 @@ import { ExportDataModal } from "../components/ExportDataModal";
 import { env } from "~/utils/env";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { SelectedLocations } from "~/components/SelectedLocations";
-import { useStore } from "~/store";
 
 export const policyAreaIcons: Record<
   number,
@@ -74,8 +75,30 @@ const tabs = [
   { urlPath: "facilities", label: "Facilities" },
 ];
 
+/**
+ * The API can't be asked for nothing, so leave out empty lists. The panel shows
+ * no results for them.
+ */
+const getApiList = <T,>(list: T[] | null) => (list?.length ? list : undefined);
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
+  const {
+    managingAgency,
+    agencyBudget,
+    commitmentsTotalMin,
+    commitmentsTotalMax,
+    cbbrPolicyAreaId,
+    cbbrNeedGroupId,
+    cbbrAgencyInitials,
+    cbbrAgencyCategoryResponseIds,
+    facilityTypes,
+    facilityOversightAgency,
+    facilityJurisdictions,
+    facilityCategoryIds,
+    facilityGroupIds,
+    facilitySubgroupIds,
+  } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
   const boroughId = url.searchParams.get("boroughId");
@@ -92,9 +115,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
       : boundaryId !== null
         ? [boundaryId]
         : null;
-  const cbbrAgencyCategoryResponseIds = url.searchParams.get(
-    "cbbrAgencyCategoryResponseIds",
-  );
   const communityDistrictIdsString = url.searchParams.get(
     "communityDistrictIds",
   ) as string;
@@ -105,11 +125,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ? null
         : [`${boroughId}${boundaryId}`];
 
-  const cbbrNeedGroupId = url.searchParams.get("cbbrNeedGroupId");
   const itemsPerPage = 7;
   const cbbrPageParam = url.searchParams.get("cbbrPage");
-  const cbbrPolicyAreaId = url.searchParams.get("cbbrPolicyAreaId");
-  const cbbrAgencyInitials = url.searchParams.get("cbbrAgencyInitials");
   const bufferParam = url.searchParams.get("radius");
   const buffer = bufferParam === null ? -1 : parseInt(bufferParam);
   const pin = url.searchParams.get("pin");
@@ -141,18 +158,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ? { geometry: "Point", buffer, lats: [lat], lons: [lon] }
         : {}),
       cbbrType: "C",
-      cbbrAgencyCategoryResponseIds:
-        cbbrAgencyCategoryResponseIds === null
-          ? undefined
-          : cbbrAgencyCategoryResponseIds
-              .split(",")
-              .map((item) => parseInt(item)),
-      cbbrNeedGroupId:
-        cbbrNeedGroupId === null ? undefined : parseInt(cbbrNeedGroupId),
-      cbbrPolicyAreaId:
-        cbbrPolicyAreaId === null ? undefined : parseInt(cbbrPolicyAreaId),
-      agencyInitials:
-        cbbrAgencyInitials === null ? undefined : cbbrAgencyInitials,
+      cbbrAgencyCategoryResponseIds: getApiList(cbbrAgencyCategoryResponseIds),
+      cbbrNeedGroupId: cbbrNeedGroupId ?? undefined,
+      cbbrPolicyAreaId: cbbrPolicyAreaId ?? undefined,
+      agencyInitials: cbbrAgencyInitials ?? undefined,
       limit: itemsPerPage,
       offset: cbbrOffset,
     },
@@ -167,10 +176,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const cpOffset = (cpPage - 1) * itemsPerPage;
-  const managingAgency = url.searchParams.get("managingAgency");
-  const agencyBudget = url.searchParams.get("agencyBudget");
-  const commitmentsTotalMin = url.searchParams.get("commitmentsTotalMin");
-  const commitmentsTotalMax = url.searchParams.get("commitmentsTotalMax");
   const capitalProjectsPromise = findCapitalProjects(
     {
       ...(communityDistrictIds !== null && boundaryType === "cd"
@@ -225,14 +230,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const facilityOffset = (facilitiesPage - 1) * itemsPerPage;
-  const facilityJurisdictions = url.searchParams.get("facilityJurisdictions");
-  const facilityTypes = url.searchParams.get("facilityTypes");
-  const facilityOversightAgency = url.searchParams.get(
-    "facilityOversightAgency",
-  );
-  const facilityCategoryIds = url.searchParams.get("facilityCategoryIds");
-  const facilityGroupIds = url.searchParams.get("facilityGroupIds");
-  const facilitySubgroupIds = url.searchParams.get("facilitySubgroupIds");
   const bbl = url.searchParams.get("bbl");
   const bin = url.searchParams.get("bin");
   const facilitiesPromise = findFacilities(
@@ -252,32 +249,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
       lat !== undefined
         ? { geometry: "Point", buffer, lats: [lat], lons: [lon] }
         : {}),
-      facilityJurisdictions:
-        facilityJurisdictions === null
-          ? undefined
-          : (facilityJurisdictions.split(
-              ",",
-            ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[]),
-      facilityOperatorTypes:
-        facilityTypes === null
-          ? undefined
-          : (facilityTypes.split(
-              ",",
-            ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[]),
-      facilityOversightAgency:
-        facilityOversightAgency === null ? undefined : facilityOversightAgency,
-      facilityCategoryIds:
-        facilityCategoryIds === null
-          ? undefined
-          : facilityCategoryIds.split(",").map((item) => parseInt(item)),
-      facilityGroupIds:
-        facilityGroupIds === null
-          ? undefined
-          : facilityGroupIds.split(",").map((item) => parseInt(item)),
-      facilitySubgroupIds:
-        facilitySubgroupIds === null
-          ? undefined
-          : facilitySubgroupIds.split(",").map((item) => parseInt(item)),
+      facilityJurisdictions: getApiList(
+        facilityJurisdictions,
+      ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[],
+      facilityOperatorTypes: getApiList(
+        facilityTypes,
+      ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[],
+      facilityOversightAgency: facilityOversightAgency ?? undefined,
+      facilityCategoryIds: getApiList(facilityCategoryIds),
+      facilityGroupIds: getApiList(facilityGroupIds),
+      facilitySubgroupIds: getApiList(facilitySubgroupIds),
       bbl: bbl === null ? undefined : bbl,
       bin: bin === null ? undefined : bin,
       limit: itemsPerPage,
@@ -312,21 +293,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ResultsPanel() {
-  const {
-    cbbrAgencyCategoryResponseCheckboxes,
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
-    facilitySubgroupCheckboxes,
-  } = useStore((state) => state);
-
-  const zeroCBBRs = !cbbrAgencyCategoryResponseCheckboxes.some(
-    (c) => c.checked === true,
-  );
+  const filters = useAppliedFilters();
+  const zeroCBBRs = filters.cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
-    !facilityJurisdictionCheckboxes.some((c) => c.checked === true) ||
-    !facilityTypeCheckboxes.some((c) => c.checked === true) ||
-    !facilitySubgroupCheckboxes.some((c) => c.checked === true);
+    filters.facilityJurisdictions?.length === 0 ||
+    filters.facilityTypes?.length === 0 ||
+    hasNoFacilityCategories(filters);
 
   const {
     budgetRequestsResponse,

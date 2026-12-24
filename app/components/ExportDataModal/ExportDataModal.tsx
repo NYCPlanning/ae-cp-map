@@ -19,6 +19,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useLocation, useRouteLoaderData } from "react-router";
 import { env } from "~/utils/env";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import {
   ExportDataModalProps,
   ExportDataModalSelectedDownloadOptionsProps,
@@ -187,15 +189,12 @@ export function ExportDataModal() {
     clearCapitalProjectFilters,
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
-    cbbrAgencyCategoryResponseCheckboxes,
-    facilityCategoryCheckboxes,
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
   } = useStore((state) => state);
   const [isOpen, setIsOpen] = useState(false);
   const onOpen = () => setIsOpen(true);
   const onClose = () => setIsOpen(false);
   const [searchParams] = useSearchParams();
+  const appliedFilters = useAppliedFilters();
   const { pathname } = useLocation();
 
   // Set the options when the Download Modal is opened
@@ -235,9 +234,8 @@ export function ExportDataModal() {
     );
 
     // Get CBBR URL page parameters
-    const cbbrAgencyCategoryResponseIdsFromQueryParams = searchParams.get(
-      "cbbrAgencyCategoryResponseIds",
-    );
+    const cbbrAgencyCategoryResponseIdsFromQueryParams =
+      searchParams.get("cbbrAgencyCategoryResponseIds") || null;
     const cbbrNeedGroupIdFromQueryParams = searchParams.get("cbbrNeedGroupId");
     const cbbrPolicyAreaIdFromQueryParams =
       searchParams.get("cbbrPolicyAreaId");
@@ -246,16 +244,14 @@ export function ExportDataModal() {
 
     // Get Facility URL page parameters
     const facilityOperatorTypesFromQueryParams =
-      searchParams.get("facilityTypes");
+      searchParams.get("facilityTypes") || null;
     const facilityOversightAgencyFromQueryParams = searchParams.get(
       "facilityOversightAgency",
     );
-    const facilityJurisdictionsFromQueryParams = searchParams.get(
-      "facilityJurisdictions",
-    );
-    const facilityCategoryIdsFromQueryParams = searchParams.get(
-      "facilityCategoryIds",
-    );
+    const facilityJurisdictionsFromQueryParams =
+      searchParams.get("facilityJurisdictions") || null;
+    const facilityCategoryIdsFromQueryParams =
+      searchParams.get("facilityCategoryIds") || null;
     const facilityGroupIdsFromQueryParams =
       searchParams.get("facilityGroupIds");
     const facilitySubgroupIdsFromQueryParams = searchParams.get(
@@ -330,11 +326,11 @@ export function ExportDataModal() {
   const zeroTotalRecords =
     totalRecords[dataSetForExport] === 0 ||
     (dataSetForExport === "community-board-budget-requests" &&
-      !cbbrAgencyCategoryResponseCheckboxes.some((box) => box.checked)) ||
+      appliedFilters.cbbrAgencyCategoryResponseIds?.length === 0) ||
     (dataSetForExport === "facilities" &&
-      (!facilityCategoryCheckboxes.some((box) => box.checked) ||
-        !facilityJurisdictionCheckboxes.some((box) => box.checked) ||
-        !facilityTypeCheckboxes.some((box) => box.checked)));
+      (hasNoFacilityCategories(appliedFilters) ||
+        appliedFilters.facilityJurisdictions?.length === 0 ||
+        appliedFilters.facilityTypes?.length === 0));
 
   return (
     <>
