@@ -1,4 +1,20 @@
-import type { SupportingLayerSliceProps } from "./types";
+import type {
+  HousingLayerQueryParams,
+  SupportingLayerSliceProps,
+} from "./types";
+
+export const HOUSING_DATA_OPTIONS: HousingLayerQueryParams["housingData"][] = [
+  "cd",
+  "nta",
+  "boro",
+];
+export const DEFAULT_HOUSING_DATA: HousingLayerQueryParams["housingData"] =
+  "cd";
+
+export const HOUSING_RANGE_OPTIONS: HousingLayerQueryParams["housingRange"][] =
+  ["past", "current", "projected"];
+export const DEFAULT_HOUSING_RANGE: HousingLayerQueryParams["housingRange"] =
+  "projected";
 
 export const FACILITY_CATEGORY_ID_COLORS = new Map<number, string>([
   [1, "#F0CB32"],
