@@ -393,4 +393,20 @@ describe("MapPage layer controls", () => {
     expect(screen.getByLabelText("Show Facilities layer")).toBeChecked();
     expect(screen.getByLabelText("Show Housing Growth layer")).toBeChecked();
   });
+
+  it("clears the facility categories with Clear All", async () => {
+    renderMapPage("layers=facilities&facilityCategoryIds=1");
+    await openLayersPanel();
+    expect(
+      screen.getByRole("button", { name: "Facilities filters (1 applied)" }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByText("Clear All"));
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Facilities filters (0 applied)",
+      }),
+    ).toBeInTheDocument();
+  });
 });

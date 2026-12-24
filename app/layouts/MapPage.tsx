@@ -50,7 +50,13 @@ import {
 } from "~/components/MapLayerToggle";
 import { CommunityBoardBudgetRequestLegend } from "../components/CommunityBoardBudgetRequestLegend";
 import { getMapLayers, useUpdateSearchParams } from "../utils/utils";
-import { getAppliedFilters } from "../utils/applied-filters";
+import {
+  CAPITAL_PROJECT_FILTERS,
+  CBBR_FILTERS,
+  FACILITY_FILTERS,
+  clearFilters,
+  getAppliedFilters,
+} from "../utils/applied-filters";
 import type { RootContextType } from "../root";
 import { MapViewControls } from "~/components/MapViewControls";
 import { SearchByCbbrMenu } from "~/components/SearchByCbbrMenu";
@@ -232,32 +238,15 @@ export default function MapPage() {
   } = useLoaderData<typeof loader>();
 
   const clearCapitalProjectFilters = () => {
-    updateSearchParams({
-      managingAgency: null,
-      agencyBudget: null,
-      commitmentsTotalMin: null,
-      commitmentsTotalMax: null,
-    });
+    updateSearchParams(clearFilters(CAPITAL_PROJECT_FILTERS));
   };
 
   const clearCbbrProjectFilters = () => {
-    updateSearchParams({
-      cbbrPolicyAreaId: null,
-      cbbrNeedGroupId: null,
-      cbbrAgencyInitials: null,
-      cbbrAgencyCategoryResponseIds: null,
-    });
+    updateSearchParams(clearFilters(CBBR_FILTERS));
   };
 
   const clearFacilityFilters = () => {
-    updateSearchParams({
-      facilityTypes: null,
-      facilityOversightAgency: null,
-      facilityJurisdictions: null,
-      facilityCategoryIds: null,
-      facilityGroupIds: null,
-      facilitySubgroupIds: null,
-    });
+    updateSearchParams(clearFilters(FACILITY_FILTERS));
   };
 
   const layers = getMapLayers(searchParams.get("layers"));
@@ -663,19 +652,13 @@ export default function MapPage() {
                           fontSize={"sm"}
                           minH={"unset"}
                           onClick={() => {
-                            updateSearchParams({
-                              managingAgency: null,
-                              agencyBudget: null,
-                              commitmentsTotalMin: null,
-                              commitmentsTotalMax: null,
-                              cbbrPolicyAreaId: null,
-                              cbbrNeedGroupId: null,
-                              cbbrAgencyInitials: null,
-                              cbbrAgencyCategoryResponseIds: null,
-                              facilityTypes: null,
-                              facilityOversightAgency: null,
-                              facilityJurisdictions: null,
-                            });
+                            updateSearchParams(
+                              clearFilters([
+                                ...CAPITAL_PROJECT_FILTERS,
+                                ...CBBR_FILTERS,
+                                ...FACILITY_FILTERS,
+                              ]),
+                            );
                           }}
                         >
                           Clear All

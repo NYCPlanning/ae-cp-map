@@ -120,6 +120,19 @@ export function useAppliedFilters() {
 }
 
 /**
+ * The search param changes that turn off filters
+ *
+ * @example
+ * clearFilters(["managingAgency", "agencyBudget"]); // { managingAgency: null, agencyBudget: null }
+ */
+export function clearFilters<Name extends FilterName>(names: readonly Name[]) {
+  return Object.fromEntries(names.map((name) => [name, null])) as Record<
+    Name,
+    null
+  >;
+}
+
+/**
  * Selects or unselects one option of a filter. Selecting every option is the
  * same as not applying the filter, so it returns null.
  *
