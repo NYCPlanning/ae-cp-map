@@ -240,6 +240,25 @@ export function useDismissWelcomeAndUpdateSearchParams() {
   return dismissWelcomeAndUpdateSearchParams;
 }
 
+/**
+ * Splits a comma-separated search param into a list. An empty param is an empty
+ * list. Values are strings unless parseValue turns them into something else.
+ *
+ * @example
+ * splitSearchParam("Public,Non-public"); // ["Public", "Non-public"]
+ * splitSearchParam("1,20", parseInt); // [1, 20]
+ * splitSearchParam(""); // []
+ * splitSearchParam(null); // null
+ */
+export function splitSearchParam<T = string>(
+  param: string | null,
+  parseValue = (value: string) => value as T,
+) {
+  if (param === null) return null;
+  if (param === "") return [];
+  return param.split(",").map((value) => parseValue(value));
+}
+
 export function getMapLayers(layerParams: string | null) {
   if (layerParams === null) return ["capitalProjects"] as LayerParamKey[];
   if (layerParams === "") return [] as LayerParamKey[];
