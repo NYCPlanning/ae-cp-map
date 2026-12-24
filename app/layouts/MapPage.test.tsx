@@ -46,9 +46,6 @@ const loaderData: Awaited<ReturnType<typeof loader>> = {
   cbbrAgencyCategoryResponses: [],
   facilityAgencies: [],
   facilityCategoriesList: [],
-  facilityCategoryIds: [],
-  facilityGroupIds: [],
-  facilitySubgroupIds: [],
 };
 
 const MapPageOutlet = () => {

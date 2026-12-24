@@ -20,6 +20,7 @@ import { useSearchParams, useLocation, useRouteLoaderData } from "react-router";
 import { env } from "~/utils/env";
 import { useStore } from "~/store";
 import { useAppliedFilters } from "~/utils/applied-filters";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import {
   ExportDataModalProps,
   ExportDataModalSelectedDownloadOptionsProps,
@@ -188,7 +189,6 @@ export function ExportDataModal() {
     clearCapitalProjectFilters,
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
-    facilityCategoryCheckboxes,
   } = useStore((state) => state);
   const [isOpen, setIsOpen] = useState(false);
   const onOpen = () => setIsOpen(true);
@@ -250,9 +250,8 @@ export function ExportDataModal() {
     );
     const facilityJurisdictionsFromQueryParams =
       searchParams.get("facilityJurisdictions") || null;
-    const facilityCategoryIdsFromQueryParams = searchParams.get(
-      "facilityCategoryIds",
-    );
+    const facilityCategoryIdsFromQueryParams =
+      searchParams.get("facilityCategoryIds") || null;
     const facilityGroupIdsFromQueryParams =
       searchParams.get("facilityGroupIds");
     const facilitySubgroupIdsFromQueryParams = searchParams.get(
@@ -329,7 +328,7 @@ export function ExportDataModal() {
     (dataSetForExport === "community-board-budget-requests" &&
       appliedFilters.cbbrAgencyCategoryResponseIds?.length === 0) ||
     (dataSetForExport === "facilities" &&
-      (!facilityCategoryCheckboxes.some((box) => box.checked) ||
+      (hasNoFacilityCategories(appliedFilters) ||
         appliedFilters.facilityJurisdictions?.length === 0 ||
         appliedFilters.facilityTypes?.length === 0));
 

@@ -56,7 +56,6 @@ import { MapViewControls } from "~/components/MapViewControls";
 import { SearchByCbbrMenu } from "~/components/SearchByCbbrMenu";
 import { SearchByFacilityMenu } from "~/components/SearchByFacilityMenu";
 import { useState, useEffect, useRef } from "react";
-import { useStore } from "~/store";
 import { SupportingLayersPanel } from "~/components/SupportingLayersPanel";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -65,21 +64,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const boroughId = url.searchParams.get("boroughId") as BoroughId;
   const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
     getAppliedFilters(url.searchParams);
-  const facilityCategoryIdsParam = url.searchParams.get("facilityCategoryIds");
-  const facilityCategoryIds =
-    facilityCategoryIdsParam === null
-      ? []
-      : facilityCategoryIdsParam.split(",").map((id) => parseInt(id));
-  const facilityGroupIdsParam = url.searchParams.get("facilityGroupIds");
-  const facilityGroupIds =
-    facilityGroupIdsParam === null
-      ? []
-      : facilityGroupIdsParam.split(",").map((id) => parseInt(id));
-  const facilitySubgroupIdsParam = url.searchParams.get("facilitySubgroupIds");
-  const facilitySubgroupIds =
-    facilitySubgroupIdsParam === null
-      ? []
-      : facilitySubgroupIdsParam.split(",").map((id) => parseInt(id));
 
   const { managingAgencies } = await findCapitalProjectManagingAgencies({
     baseURL: `${env.zoningApiUrl}/api`,
@@ -150,9 +134,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencyCategoryResponses,
         facilityAgencies,
         facilityCategoriesList,
-        facilityCategoryIds,
-        facilityGroupIds,
-        facilitySubgroupIds,
       };
     } else {
       const { communityDistricts } = await findCommunityDistrictsByBoroughId(
@@ -174,9 +155,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencyCategoryResponses,
         facilityAgencies,
         facilityCategoriesList,
-        facilityCategoryIds,
-        facilityGroupIds,
-        facilitySubgroupIds,
       };
     }
   }
@@ -197,9 +175,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       cbbrAgencyCategoryResponses,
       facilityAgencies,
       facilityCategoriesList,
-      facilityCategoryIds,
-      facilityGroupIds,
-      facilitySubgroupIds,
     };
   }
 
@@ -215,9 +190,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     cbbrAgencyCategoryResponses,
     facilityAgencies,
     facilityCategoriesList,
-    facilityCategoryIds,
-    facilityGroupIds,
-    facilitySubgroupIds,
   };
 };
 
@@ -257,25 +229,7 @@ export default function MapPage() {
     cbbrAgencyCategoryResponses,
     facilityAgencies,
     facilityCategoriesList,
-    facilityCategoryIds,
-    facilityGroupIds,
-    facilitySubgroupIds,
   } = useLoaderData<typeof loader>();
-
-  const {
-    initializeAllFacilityCategoryCheckboxes,
-    updateAllFacilityCategoryCheckboxesByValue,
-  } = useStore((state) => state);
-
-  useEffect(() => {
-    initializeAllFacilityCategoryCheckboxes({
-      facilityCategoriesList,
-      facilityCategoryIds,
-      facilityGroupIds,
-      facilitySubgroupIds,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const clearCapitalProjectFilters = () => {
     updateSearchParams({
@@ -296,7 +250,6 @@ export default function MapPage() {
   };
 
   const clearFacilityFilters = () => {
-    updateAllFacilityCategoryCheckboxesByValue(true);
     updateSearchParams({
       facilityTypes: null,
       facilityOversightAgency: null,
@@ -763,6 +716,7 @@ export default function MapPage() {
                             onClear={clearFacilityFilters}
                             updateFiltersAccordion={updateFiltersAccordion(3)}
                             facilityAgencies={facilityAgencies}
+                            facilityCategoriesList={facilityCategoriesList}
                             isLayerVisible={showFacilities}
                           />
                         </Box>

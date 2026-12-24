@@ -38,6 +38,7 @@ import {
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
 import { getAppliedFilters, useAppliedFilters } from "~/utils/applied-filters";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -51,7 +52,6 @@ import { ExportDataModal } from "../components/ExportDataModal";
 import { env } from "~/utils/env";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { SelectedLocations } from "~/components/SelectedLocations";
-import { useStore } from "~/store";
 
 export const policyAreaIcons: Record<
   number,
@@ -95,6 +95,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     facilityTypes,
     facilityOversightAgency,
     facilityJurisdictions,
+    facilityCategoryIds,
+    facilityGroupIds,
+    facilitySubgroupIds,
   } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
@@ -227,9 +230,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const facilityOffset = (facilitiesPage - 1) * itemsPerPage;
-  const facilityCategoryIds = url.searchParams.get("facilityCategoryIds");
-  const facilityGroupIds = url.searchParams.get("facilityGroupIds");
-  const facilitySubgroupIds = url.searchParams.get("facilitySubgroupIds");
   const bbl = url.searchParams.get("bbl");
   const bin = url.searchParams.get("bin");
   const facilitiesPromise = findFacilities(
@@ -256,18 +256,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
         facilityTypes,
       ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[],
       facilityOversightAgency: facilityOversightAgency ?? undefined,
-      facilityCategoryIds:
-        facilityCategoryIds === null
-          ? undefined
-          : facilityCategoryIds.split(",").map((item) => parseInt(item)),
-      facilityGroupIds:
-        facilityGroupIds === null
-          ? undefined
-          : facilityGroupIds.split(",").map((item) => parseInt(item)),
-      facilitySubgroupIds:
-        facilitySubgroupIds === null
-          ? undefined
-          : facilitySubgroupIds.split(",").map((item) => parseInt(item)),
+      facilityCategoryIds: getApiList(facilityCategoryIds),
+      facilityGroupIds: getApiList(facilityGroupIds),
+      facilitySubgroupIds: getApiList(facilitySubgroupIds),
       bbl: bbl === null ? undefined : bbl,
       bin: bin === null ? undefined : bin,
       limit: itemsPerPage,
@@ -302,19 +293,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ResultsPanel() {
-  const { facilitySubgroupCheckboxes } = useStore((state) => state);
-
-  const {
-    cbbrAgencyCategoryResponseIds,
-    facilityTypes,
-    facilityJurisdictions,
-  } = useAppliedFilters();
-  const zeroCBBRs = cbbrAgencyCategoryResponseIds?.length === 0;
+  const filters = useAppliedFilters();
+  const zeroCBBRs = filters.cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
-    facilityJurisdictions?.length === 0 ||
-    facilityTypes?.length === 0 ||
-    !facilitySubgroupCheckboxes.some((c) => c.checked === true);
+    filters.facilityJurisdictions?.length === 0 ||
+    filters.facilityTypes?.length === 0 ||
+    hasNoFacilityCategories(filters);
 
   const {
     budgetRequestsResponse,
