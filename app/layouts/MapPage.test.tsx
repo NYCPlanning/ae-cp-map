@@ -2,7 +2,12 @@ import { StreetscapeProvider } from "@nycplanning/streetscape";
 import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { createRoutesStub, Outlet, useLocation } from "react-router";
+import {
+  createRoutesStub,
+  type LoaderFunction,
+  Outlet,
+  useLocation,
+} from "react-router";
 import MapPage, { loader } from "./MapPage";
 
 // JSDOM's selector engine does not support the mapControl variant's :has() selector.
@@ -82,7 +87,10 @@ const MapPageOutlet = () => {
   );
 };
 
-const renderMapPage = (queryString: string) => {
+const renderMapPage = (
+  queryString: string,
+  mapPageLoader: LoaderFunction = () => loaderData,
+) => {
   const Stub = createRoutesStub([
     {
       path: "/",
@@ -91,7 +99,7 @@ const renderMapPage = (queryString: string) => {
         {
           path: "map",
           Component: MapPage,
-          loader: () => loaderData,
+          loader: mapPageLoader,
           HydrateFallback: () => <></>,
         },
       ],
@@ -181,6 +189,31 @@ describe("MapPage geographic boundary selector", () => {
       expect(getSearchParams().get("boundaryType")).toBe("borough");
       expect(getSearchParams().get("boroughIds")).toBe("3");
     });
+  });
+});
+
+describe("MapPage filters", () => {
+  it("keeps both filters when the second is picked while the first is loading", async () => {
+    const neverFinishes = new Promise(() => null);
+    const mapPageLoader = vi
+      .fn<LoaderFunction>()
+      .mockResolvedValueOnce({
+        ...loaderData,
+        managingAgencies: [{ initials: "DOT", name: "Transportation" }],
+        agencyBudgets: [{ code: "HB", type: "Highway Bridges" }],
+      })
+      .mockReturnValue(neverFinishes);
+    renderMapPage("layers=capitalProjects", mapPageLoader);
+    await openLayersPanel();
+    await userEvent.click(screen.getByText("Expand All"));
+    const managingAgency = screen.getByLabelText("Managing Agency");
+    const projectType = screen.getByLabelText("Project Type");
+
+    await userEvent.selectOptions(managingAgency, "DOT");
+    await userEvent.selectOptions(projectType, "HB");
+
+    expect(managingAgency).toHaveValue("DOT");
+    expect(projectType).toHaveValue("HB");
   });
 });
 

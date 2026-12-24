@@ -218,10 +218,11 @@ export function useUpdateSearchParams(): [
   SetURLSearchParams,
 ] {
   const [searchParams, setSearchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const navigate = useNavigate();
   const updateSearchParams = (changes: QueryParams) => {
     navigate({
-      search: setNewSearchParams(searchParams, changes)
+      search: setNewSearchParams(latestSearchParams, changes)
         .toString()
         .replace(/%2C/g, ","),
     });
@@ -230,7 +231,7 @@ export function useUpdateSearchParams(): [
 }
 
 export function useDismissWelcomeAndUpdateSearchParams() {
-  const [searchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dismissWelcomeAndUpdateSearchParams = (
@@ -238,7 +239,7 @@ export function useDismissWelcomeAndUpdateSearchParams() {
     changes: QueryParams,
   ) => {
     if (pathname === "/") {
-      const nextSearchParams = setNewSearchParams(searchParams, changes);
+      const nextSearchParams = setNewSearchParams(latestSearchParams, changes);
       navigate(
         {
           pathname: newPath,
@@ -248,7 +249,7 @@ export function useDismissWelcomeAndUpdateSearchParams() {
       );
     } else {
       navigate({
-        search: setNewSearchParams(searchParams, changes)
+        search: setNewSearchParams(latestSearchParams, changes)
           .toString()
           .replace(/%2C/g, ","),
       });
