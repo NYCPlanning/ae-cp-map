@@ -210,25 +210,33 @@ export function useLatestSearchParams() {
   );
 }
 
+// React Router updates the page at a low priority by default. That's too late for
+// a checkbox to respond to a click, or for the next click to see this one.
+const SHOW_CHANGES_IMMEDIATELY = { flushSync: true };
+
 export function useUpdateSearchParams(): [
   URLSearchParams,
   (changes: QueryParams) => void,
   SetURLSearchParams,
 ] {
   const [searchParams, setSearchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const navigate = useNavigate();
   const updateSearchParams = (changes: QueryParams) => {
-    navigate({
-      search: setNewSearchParams(searchParams, changes)
-        .toString()
-        .replace(/%2C/g, ","),
-    });
+    navigate(
+      {
+        search: setNewSearchParams(latestSearchParams, changes)
+          .toString()
+          .replace(/%2C/g, ","),
+      },
+      SHOW_CHANGES_IMMEDIATELY,
+    );
   };
   return [searchParams, updateSearchParams, setSearchParams];
 }
 
 export function useDismissWelcomeAndUpdateSearchParams() {
-  const [searchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dismissWelcomeAndUpdateSearchParams = (
@@ -236,20 +244,23 @@ export function useDismissWelcomeAndUpdateSearchParams() {
     changes: QueryParams,
   ) => {
     if (pathname === "/") {
-      const nextSearchParams = setNewSearchParams(searchParams, changes);
+      const nextSearchParams = setNewSearchParams(latestSearchParams, changes);
       navigate(
         {
           pathname: newPath,
           search: nextSearchParams.toString().replace(/%2C/g, ","),
         },
-        { replace: true },
+        { replace: true, ...SHOW_CHANGES_IMMEDIATELY },
       );
     } else {
-      navigate({
-        search: setNewSearchParams(searchParams, changes)
-          .toString()
-          .replace(/%2C/g, ","),
-      });
+      navigate(
+        {
+          search: setNewSearchParams(latestSearchParams, changes)
+            .toString()
+            .replace(/%2C/g, ","),
+        },
+        SHOW_CHANGES_IMMEDIATELY,
+      );
     }
   };
   return dismissWelcomeAndUpdateSearchParams;
