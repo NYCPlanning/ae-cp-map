@@ -240,6 +240,35 @@ export function useDismissWelcomeAndUpdateSearchParams() {
   return dismissWelcomeAndUpdateSearchParams;
 }
 
+/**
+ * Splits a comma-separated search param into a list of strings. An empty param
+ * is an empty list.
+ *
+ * @example
+ * splitSearchParam("Public,Non-public"); // ["Public", "Non-public"]
+ * splitSearchParam(""); // []
+ * splitSearchParam(null); // null
+ */
+export function splitSearchParam<T extends string = string>(
+  param: string | null,
+) {
+  if (param === null) return null;
+  return param === "" ? [] : (param.split(",") as T[]);
+}
+
+/**
+ * Splits a comma-separated search param into a list of numbers. An empty param
+ * is an empty list.
+ *
+ * @example
+ * splitNumericSearchParam("1,20"); // [1, 20]
+ * splitNumericSearchParam(""); // []
+ * splitNumericSearchParam(null); // null
+ */
+export function splitNumericSearchParam(param: string | null) {
+  return splitSearchParam(param)?.map((value) => parseInt(value)) ?? null;
+}
+
 export function getMapLayers(layerParams: string | null) {
   if (layerParams === null) return ["capitalProjects"] as LayerParamKey[];
   if (layerParams === "") return [] as LayerParamKey[];

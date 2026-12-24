@@ -3,7 +3,29 @@ import {
   checkCommitmentTotalInputsAreValid,
   formatResultsTotal,
   formatDistance,
+  splitNumericSearchParam,
+  splitSearchParam,
 } from "./utils";
+
+describe("splitSearchParam", () => {
+  it("should return null when the param is missing", () => {
+    expect(splitSearchParam(null)).toBeNull();
+    expect(splitNumericSearchParam(null)).toBeNull();
+  });
+
+  it("should return an empty list when the param is empty", () => {
+    expect(splitSearchParam("")).toEqual([]);
+    expect(splitNumericSearchParam("")).toEqual([]);
+  });
+
+  it("should split a comma-separated param", () => {
+    expect(splitSearchParam("Public,Not specified")).toEqual([
+      "Public",
+      "Not specified",
+    ]);
+    expect(splitNumericSearchParam("1,20")).toEqual([1, 20]);
+  });
+});
 
 describe("handleCommitmentTotalsInputs", () => {
   it("should return the defaults when passed null min and max", async () => {
