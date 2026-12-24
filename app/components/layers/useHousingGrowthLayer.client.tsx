@@ -1,6 +1,6 @@
 import { MVTLayer, MVTLayerProps } from "@deck.gl/geo-layers";
 import { GeoJsonLayer } from "@deck.gl/layers";
-import { useRouteLoaderData, useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
 import {
   SupportingLayerSliceProps,
   HousingLayerQueryParams,
@@ -62,7 +62,8 @@ export function useHousingGrowthLayer() {
     housingRange
   ] as Array<SupportingLayerSliceProps>;
 
-  const { boroughs } = useRouteLoaderData("layouts/MapPage");
+  // Only the tooltip needs the boroughs, so pages without one can leave them out
+  const { boroughs = [] } = useLoaderData<{ boroughs?: Borough[] }>();
 
   return new MVTLayer<
     HousingGrowthProperties & MVTLayerProps,
@@ -105,7 +106,7 @@ export function useHousingGrowthLayer() {
         if (geographicAggregates === "cd") {
           const boroughTitle =
             id[0] <= 5
-              ? boroughs.find((boro: Borough) => boro.id === id[0]).title
+              ? (boroughs.find((boro) => boro.id === id[0])?.title ?? "")
               : "";
           return `${boroughTitle} Community District ${parseInt(id.slice(1))}<br />`;
         }
@@ -115,7 +116,7 @@ export function useHousingGrowthLayer() {
         if (geographicAggregates === "boro") {
           const boroughTitle =
             id[0] <= 5
-              ? boroughs.find((boro: Borough) => boro.id === id[0]).title
+              ? (boroughs.find((boro) => boro.id === id[0])?.title ?? "")
               : "";
           return `${boroughTitle}<br />`;
         }

@@ -9,6 +9,12 @@ vi.mock("react-router", async (importOriginal) => ({
   redirect: vi.fn(() => redirectResponse),
 }));
 
+const managingAgencies = [{ initials: "DPR", name: "Parks" }];
+
+vi.mock("~/gen", () => ({
+  findCapitalProjectManagingAgencies: async () => ({ managingAgencies }),
+}));
+
 const args = {
   request: new Request("http://localhost/print?layers=capital-projects"),
   params: {},
@@ -32,8 +38,11 @@ describe("PrintMap loader", () => {
   describe("when the feature flag is ON", () => {
     withFeature("printMapFeature", "ON");
 
-    it("does not redirect", async () => {
-      await expect(loader(args)).resolves.toBeNull();
+    it("returns the data that the map layers need", async () => {
+      await expect(loader(args)).resolves.toEqual({
+        managingAgencies,
+        selectedBounds: null,
+      });
       expect(redirect).not.toHaveBeenCalled();
     });
   });

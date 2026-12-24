@@ -236,8 +236,16 @@ export function Main() {
     .map((match) => match.id)
     .includes("layouts/MapPage");
 
+  // The view state lives here, so it outlasts the map page but not a page load.
+  // Until the map page has rendered, it is only the default.
+  const [hasMapPosition, setHasMapPosition] = useState(isMapPage);
+  useEffect(() => {
+    if (isMapPage) setHasMapPosition(true);
+  }, [isMapPage]);
+
   const outletContext = {
     viewState,
+    hasMapPosition,
     setViewState,
     clearCombobox: () => {
       combobox.clearValue();
@@ -282,6 +290,8 @@ export function Main() {
 
 export type RootContextType = {
   viewState: MapViewState;
+  /** Whether `viewState` comes from a main map the user has seen */
+  hasMapPosition: boolean;
   setViewState: (newViewState: MapViewState) => void;
   clearCombobox: () => void;
   addressSearchSliderValue: number | undefined;

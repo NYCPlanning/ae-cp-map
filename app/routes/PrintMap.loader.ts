@@ -1,12 +1,23 @@
 import { LoaderFunctionArgs, redirect } from "react-router";
+import { findCapitalProjectManagingAgencies } from "~/gen";
 import { env } from "~/utils/env";
+import { findSelectedGeographyBounds } from "~/utils/selected-geography";
 
 // Kept out of PrintMap.tsx so it can be unit tested: the React Router Vite
 // plugin strips `loader` exports from route modules in tests.
 export async function loader({ request }: LoaderFunctionArgs) {
+  const { search, searchParams } = new URL(request.url);
   if (env.printMapFeature !== "ON") {
-    const { search } = new URL(request.url);
     throw redirect(`/${search}`);
   }
-  return null;
+
+  // Only what the map layers need to render
+  const [{ managingAgencies }, selectedBounds] = await Promise.all([
+    findCapitalProjectManagingAgencies({
+      baseURL: `${env.zoningApiUrl}/api`,
+    }),
+    findSelectedGeographyBounds(searchParams),
+  ]);
+
+  return { managingAgencies, selectedBounds };
 }
