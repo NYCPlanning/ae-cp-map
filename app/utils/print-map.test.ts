@@ -1,13 +1,33 @@
 import { FlyToInterpolator, WebMercatorViewport } from "@deck.gl/core";
 import { INITIAL_VIEW_STATE, MIN_ZOOM } from "~/components/atlas.client";
 import {
+  PAPER_HEIGHT,
+  PAPER_WIDTH,
   PRINT_MAP_HEIGHT,
   PRINT_MAP_WIDTH,
   getFeetPerPixel,
+  getPaperScale,
   getPrintViewState,
   getScaleBar,
 } from "./print-map";
 import type { Bounds } from "./selected-geography";
+
+describe("getPaperScale", () => {
+  it("fits the paper to the tighter of the two sides", () => {
+    expect(
+      getPaperScale({ width: PAPER_WIDTH / 4, height: PAPER_HEIGHT / 2 }),
+    ).toBe(0.25);
+    expect(
+      getPaperScale({ width: PAPER_WIDTH, height: PAPER_HEIGHT / 2 }),
+    ).toBe(0.5);
+  });
+
+  it("never enlarges the paper", () => {
+    expect(
+      getPaperScale({ width: PAPER_WIDTH * 2, height: PAPER_HEIGHT * 2 }),
+    ).toBe(1);
+  });
+});
 
 describe("getPrintViewState", () => {
   const position = {

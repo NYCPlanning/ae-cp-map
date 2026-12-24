@@ -69,6 +69,21 @@ const renderPrintMap = async ({
 };
 
 describe("PrintMap", () => {
+  beforeEach(() => {
+    // jsdom has no layout, so it has no ResizeObserver either
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders the print page", async () => {
     await renderPrintMap();
 
@@ -76,7 +91,7 @@ describe("PrintMap", () => {
       screen.getByRole("heading", { level: 1, name: "Capital Planning Data" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Print preview", hidden: true }),
+      screen.getByRole("region", { name: "Print preview" }),
     ).toBeInTheDocument();
   });
 
