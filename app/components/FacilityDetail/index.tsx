@@ -26,10 +26,8 @@ import {
   useSearchParams,
 } from "react-router";
 import { format } from "date-fns";
-import { env } from "~/utils/env";
+import { isFeatureEnabled } from "~/utils/feature-flags";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
-
-const { stateOfGoodRepair } = env;
 
 export type FacilityDetailProps = {
   facility: Facility;
@@ -137,7 +135,7 @@ export function FacilityDetail({
           </Text>
         </HStack>
 
-        {stateOfGoodRepair === "ON" &&
+        {isFeatureEnabled("stateOfGoodRepair") &&
           facility.fcsLetterGradeTotal !== null && (
             <>
               <Text fontWeight={"bold"} pt={5}>

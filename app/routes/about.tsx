@@ -15,9 +15,7 @@ import {
   UnorderedList,
   VStack,
 } from "@nycplanning/streetscape";
-import { env } from "~/utils/env";
-
-const { stateOfGoodRepair } = env;
+import { isFeatureEnabled } from "~/utils/feature-flags";
 
 export default function About() {
   return (
@@ -658,7 +656,7 @@ export default function About() {
               engagement, and assist with other planning and community-building
               activities.
             </Text>
-            {stateOfGoodRepair === "ON" && (
+            {isFeatureEnabled("stateOfGoodRepair") && (
               <>
                 <Text>
                   With the addition of facility condition data to FacDB, users
@@ -764,7 +762,7 @@ export default function About() {
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      {stateOfGoodRepair === "ON" && (
+      {isFeatureEnabled("stateOfGoodRepair") && (
         <>
           <Heading
             as="h3"
