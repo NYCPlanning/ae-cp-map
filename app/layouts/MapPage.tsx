@@ -765,7 +765,7 @@ export default function MapPage() {
                   <AccordionIcon />
                 </AccordionButton>
               </Heading>
-              <AccordionPanel px={0} pt={2} pb={0}>
+              <AccordionPanel padding={1}>
                 <Box>
                   <Accordion
                     allowMultiple
