@@ -1,5 +1,7 @@
 import { Grid, GridItem, Heading } from "@nycplanning/streetscape";
 
+export { loader } from "./PrintMap.loader";
+
 export default function PrintMap() {
   return (
     <Grid
