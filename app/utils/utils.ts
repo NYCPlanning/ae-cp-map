@@ -217,7 +217,7 @@ export function useUpdateSearchParams(): [
   (changes: QueryParams) => void,
   SetURLSearchParams,
 ] {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
   const latestSearchParams = useLatestSearchParams();
   const navigate = useNavigate();
   const updateSearchParams = (changes: QueryParams) => {
@@ -227,7 +227,7 @@ export function useUpdateSearchParams(): [
         .replace(/%2C/g, ","),
     });
   };
-  return [searchParams, updateSearchParams, setSearchParams];
+  return [latestSearchParams, updateSearchParams, setSearchParams];
 }
 
 export function useDismissWelcomeAndUpdateSearchParams() {

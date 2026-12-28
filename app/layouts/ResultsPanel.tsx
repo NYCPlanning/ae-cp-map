@@ -15,7 +15,6 @@ import {
   useNavigate,
   useNavigation,
   useOutletContext,
-  useSearchParams,
 } from "react-router";
 import {
   DarkableIconProps,
@@ -38,6 +37,7 @@ import {
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
 import { getAppliedFilters } from "~/utils/applied-filters";
+import { useLatestSearchParams } from "~/utils/utils";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -347,7 +347,7 @@ export default function ResultsPanel() {
 
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const searchParams = useLatestSearchParams();
   const [tabIndex, setTabIndex] = useState(() =>
     tabs.findIndex((tab) => `/${tab.urlPath}` === pathname),
   );

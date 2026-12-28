@@ -218,6 +218,26 @@ describe("MapPage filters", () => {
 });
 
 describe("MapPage layer controls", () => {
+  it("keeps both layers on when the second is switched on while the first is loading", async () => {
+    const neverFinishes = new Promise(() => null);
+    const mapPageLoader = vi
+      .fn<LoaderFunction>()
+      .mockResolvedValueOnce(loaderData)
+      .mockReturnValue(neverFinishes);
+    renderMapPage("layers=", mapPageLoader);
+    await openLayersPanel();
+    const capitalProjects = screen.getByLabelText(
+      "Show Capital Projects layer",
+    );
+    const facilities = screen.getByLabelText("Show Facilities layer");
+
+    await userEvent.click(capitalProjects);
+    await userEvent.click(facilities);
+
+    expect(capitalProjects).toBeChecked();
+    expect(facilities).toBeChecked();
+  });
+
   it("turns a layer on with its switch", async () => {
     renderMapPage("layers=");
     await openLayersPanel();
