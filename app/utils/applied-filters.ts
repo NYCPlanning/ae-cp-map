@@ -122,3 +122,26 @@ export function getAppliedFilters(
 export function useAppliedFilters() {
   return getAppliedFilters(useLatestSearchParams());
 }
+
+/**
+ * Selects or unselects one option of a filter. Selecting every option is the
+ * same as not applying the filter, so it returns null.
+ *
+ * @example
+ * updateSelectedCheckboxOptions(null, "City", ["City", "State"]); // ["State"]
+ * updateSelectedCheckboxOptions(["State"], "State", ["City", "State"]); // []
+ * updateSelectedCheckboxOptions(["State"], "City", ["City", "State"]); // null
+ */
+export function updateSelectedCheckboxOptions<T>(
+  currentOptions: T[] | null,
+  option: T,
+  allOptions: readonly T[],
+): T[] | null {
+  const selectedOptions = currentOptions ?? [...allOptions];
+  const nextOptions = selectedOptions.includes(option)
+    ? selectedOptions.filter((selectedOption) => selectedOption !== option)
+    : [...selectedOptions, option];
+  return allOptions.every((anyOption) => nextOptions.includes(anyOption))
+    ? null
+    : nextOptions;
+}

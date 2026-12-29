@@ -5,7 +5,11 @@ import {
   type LoaderFunction,
   useSearchParams,
 } from "react-router";
-import { getAppliedFilters, useAppliedFilters } from "./applied-filters";
+import {
+  getAppliedFilters,
+  updateSelectedCheckboxOptions,
+  useAppliedFilters,
+} from "./applied-filters";
 import { DEFAULT_HOUSING_DATA, DEFAULT_HOUSING_RANGE } from "./constants";
 
 describe("getAppliedFilters", () => {
@@ -125,5 +129,28 @@ describe("useAppliedFilters", () => {
     await userEvent.click(button);
 
     expect(button).toHaveTextContent("Non-public");
+  });
+});
+
+describe("updateSelectedCheckboxOptions", () => {
+  const options = ["City", "State", "Federal"];
+
+  it("unselects one option when the filter is not applied", () => {
+    expect(updateSelectedCheckboxOptions(null, "City", options)).toEqual([
+      "State",
+      "Federal",
+    ]);
+  });
+
+  it("returns an empty list when the last option is unselected", () => {
+    expect(updateSelectedCheckboxOptions(["City"], "City", options)).toEqual(
+      [],
+    );
+  });
+
+  it("returns null when every option is selected", () => {
+    expect(
+      updateSelectedCheckboxOptions(["City", "State"], "Federal", options),
+    ).toBeNull();
   });
 });
