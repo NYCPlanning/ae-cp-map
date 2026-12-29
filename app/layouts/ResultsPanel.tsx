@@ -82,6 +82,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     agencyBudget,
     commitmentsTotalMin,
     commitmentsTotalMax,
+    cbbrPolicyAreaId,
+    cbbrNeedGroupId,
+    cbbrAgencyInitials,
   } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
@@ -112,11 +115,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ? null
         : [`${boroughId}${boundaryId}`];
 
-  const cbbrNeedGroupId = url.searchParams.get("cbbrNeedGroupId");
   const itemsPerPage = 7;
   const cbbrPageParam = url.searchParams.get("cbbrPage");
-  const cbbrPolicyAreaId = url.searchParams.get("cbbrPolicyAreaId");
-  const cbbrAgencyInitials = url.searchParams.get("cbbrAgencyInitials");
   const bufferParam = url.searchParams.get("radius");
   const buffer = bufferParam === null ? -1 : parseInt(bufferParam);
   const pin = url.searchParams.get("pin");
@@ -154,12 +154,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
           : cbbrAgencyCategoryResponseIds
               .split(",")
               .map((item) => parseInt(item)),
-      cbbrNeedGroupId:
-        cbbrNeedGroupId === null ? undefined : parseInt(cbbrNeedGroupId),
-      cbbrPolicyAreaId:
-        cbbrPolicyAreaId === null ? undefined : parseInt(cbbrPolicyAreaId),
-      agencyInitials:
-        cbbrAgencyInitials === null ? undefined : cbbrAgencyInitials,
+      cbbrNeedGroupId: cbbrNeedGroupId ?? undefined,
+      cbbrPolicyAreaId: cbbrPolicyAreaId ?? undefined,
+      agencyInitials: cbbrAgencyInitials ?? undefined,
       limit: itemsPerPage,
       offset: cbbrOffset,
     },

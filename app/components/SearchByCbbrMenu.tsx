@@ -5,21 +5,14 @@ import {
   AccordionPanel,
   Text,
 } from "@nycplanning/streetscape";
-import {
-  useUpdateSearchParams,
-  useDismissWelcomeAndUpdateSearchParams,
-} from "../utils/utils";
+import { useAppliedFilters } from "../utils/applied-filters";
+import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
   Agency,
   CommunityBoardBudgetRequestAgencyCategoryResponse,
   CommunityBoardBudgetRequestNeedGroup,
   CommunityBoardBudgetRequestPolicyArea,
 } from "../gen";
-import {
-  CommunityBoardBudgetRequestAgencyInitials,
-  CommunityBoardBudgetRequestNeedGroupId,
-  CommunityBoardBudgetRequestPolicyAreaId,
-} from "../utils/types";
 import { ClearFilterBtn } from "./ClearFilter";
 import {
   CommunityBoardBudgetRequestPolicyAreaDropdown,
@@ -48,18 +41,10 @@ export const SearchByCbbrMenu = ({
   updateFiltersAccordion,
   isLayerVisible,
 }: SearchByCbbrMenuProps) => {
-  const [searchParams] = useUpdateSearchParams();
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const cbbrPolicyAreaId = searchParams.get(
-    "cbbrPolicyAreaId",
-  ) as CommunityBoardBudgetRequestPolicyAreaId;
-  const cbbrNeedGroupId = searchParams.get(
-    "cbbrNeedGroupId",
-  ) as CommunityBoardBudgetRequestNeedGroupId;
-  const cbbrAgencyInitials = searchParams.get(
-    "cbbrAgencyInitials",
-  ) as CommunityBoardBudgetRequestAgencyInitials;
+  const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
+    useAppliedFilters();
   const cbbrAgencyCategoryResponseIds = useStore(
     (state) => state.cbbrAgencyCategoryResponseCheckboxes,
   )
@@ -128,7 +113,7 @@ export const SearchByCbbrMenu = ({
           ariaLabel="Reset all Community Board Capital Budget Requests filters"
         />
         <CommunityBoardBudgetRequestPolicyAreaDropdown
-          selectValue={cbbrPolicyAreaId}
+          selectValue={cbbrPolicyAreaId?.toString() ?? null}
           cbbrPolicyAreas={cbbrPolicyAreas}
           onSelectValueChange={(value) => {
             dismissWelcomeAndUpdateSearchParams(
@@ -138,7 +123,7 @@ export const SearchByCbbrMenu = ({
           }}
         />
         <CommunityBoardBudgetRequestNeedGroupDropdown
-          selectValue={cbbrNeedGroupId}
+          selectValue={cbbrNeedGroupId?.toString() ?? null}
           cbbrNeedGroups={cbbrNeedGroups}
           onSelectValueChange={(value) => {
             dismissWelcomeAndUpdateSearchParams(

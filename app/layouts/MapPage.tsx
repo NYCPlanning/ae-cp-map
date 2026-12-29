@@ -44,8 +44,6 @@ import { env } from "../utils/env";
 import {
   BoroughId,
   CommunityBoardBudgetRequestAgencyCategoryResponseId,
-  CommunityBoardBudgetRequestNeedGroupId,
-  CommunityBoardBudgetRequestPolicyAreaId,
   BoundaryType,
   FacilityType,
   FacilityJurisdiction,
@@ -58,6 +56,7 @@ import {
 } from "~/components/MapLayerToggle";
 import { CommunityBoardBudgetRequestLegend } from "../components/CommunityBoardBudgetRequestLegend";
 import { getMapLayers, useUpdateSearchParams } from "../utils/utils";
+import { getAppliedFilters } from "../utils/applied-filters";
 import type { RootContextType } from "../root";
 import { MapViewControls } from "~/components/MapViewControls";
 import { SearchByCbbrMenu } from "~/components/SearchByCbbrMenu";
@@ -70,13 +69,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
   const boundaryType = url.searchParams.get("boundaryType") as BoundaryType;
   const boroughId = url.searchParams.get("boroughId") as BoroughId;
-  const cbbrNeedGroupId = url.searchParams.get(
-    "cbbrNeedGroupId",
-  ) as CommunityBoardBudgetRequestNeedGroupId;
-  const cbbrPolicyAreaId = url.searchParams.get(
-    "cbbrPolicyAreaId",
-  ) as CommunityBoardBudgetRequestPolicyAreaId;
-  const cbbrAgencyInitials = url.searchParams.get("cbbrAgencyInitials");
+  const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
+    getAppliedFilters(url.searchParams);
   const cbbrAgencyCategoryResponseIdsParam = url.searchParams.get(
     "cbbrAgencyCategoryResponseIds",
   ) as CommunityBoardBudgetRequestAgencyCategoryResponseId;
@@ -130,10 +124,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const { cbbrPolicyAreas } = await findCommunityBoardBudgetRequestPolicyAreas(
     {
-      cbbrNeedGroupId:
-        cbbrNeedGroupId !== null ? parseInt(cbbrNeedGroupId) : undefined,
-      agencyInitials:
-        cbbrAgencyInitials !== null ? cbbrAgencyInitials : undefined,
+      cbbrNeedGroupId: cbbrNeedGroupId ?? undefined,
+      agencyInitials: cbbrAgencyInitials ?? undefined,
     },
     {
       baseURL: `${env.zoningApiUrl}/api`,
@@ -142,10 +134,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const { cbbrNeedGroups } = await findCommunityBoardBudgetRequestNeedGroups(
     {
-      cbbrPolicyAreaId:
-        cbbrPolicyAreaId !== null ? parseInt(cbbrPolicyAreaId) : undefined,
-      agencyInitials:
-        cbbrAgencyInitials !== null ? cbbrAgencyInitials : undefined,
+      cbbrPolicyAreaId: cbbrPolicyAreaId ?? undefined,
+      agencyInitials: cbbrAgencyInitials ?? undefined,
     },
     {
       baseURL: `${env.zoningApiUrl}/api`,
@@ -154,10 +144,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const { cbbrAgencies } = await findCommunityBoardBudgetRequestAgencies(
     {
-      cbbrNeedGroupId:
-        cbbrNeedGroupId !== null ? parseInt(cbbrNeedGroupId) : undefined,
-      cbbrPolicyAreaId:
-        cbbrPolicyAreaId !== null ? parseInt(cbbrPolicyAreaId) : undefined,
+      cbbrNeedGroupId: cbbrNeedGroupId ?? undefined,
+      cbbrPolicyAreaId: cbbrPolicyAreaId ?? undefined,
     },
     {
       baseURL: `${env.zoningApiUrl}/api`,

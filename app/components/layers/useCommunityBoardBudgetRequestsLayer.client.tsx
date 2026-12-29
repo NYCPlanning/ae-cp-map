@@ -7,18 +7,13 @@ import {
   MaskExtensionProps,
 } from "@deck.gl/extensions";
 import type { Feature, Geometry } from "geojson";
-import {
-  BoroughId,
-  CommunityBoardBudgetRequestNeedGroupId,
-  CommunityBoardBudgetRequestPolicyAreaId,
-  BoundaryId,
-  BoundaryType,
-} from "../../utils/types";
+import { BoroughId, BoundaryId, BoundaryType } from "../../utils/types";
 import { env } from "~/utils/env";
 import { CommunityBoardBudgetRequestType } from "~/gen";
 import { IconClusterLayer } from "./icon-cluster-layer";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
 import { POLICY_AREA_ICONS_MAP } from "~/utils/constants";
 
 const { zoningApiUrl } = env;
@@ -70,13 +65,8 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
       : boroughId === null || boundaryId === null
         ? null
         : [`${boroughId}${boundaryId}`];
-  const cbbrNeedGroupId = searchParams.get(
-    "cbbrNeedGroupId",
-  ) as CommunityBoardBudgetRequestNeedGroupId;
-  const cbbrPolicyAreaId = searchParams.get(
-    "cbbrPolicyAreaId",
-  ) as CommunityBoardBudgetRequestPolicyAreaId;
-  const cbbrAgencyInitials = searchParams.get("cbbrAgencyInitials");
+  const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
+    useAppliedFilters();
   const cbbrAgencyCategoryResponseCheckboxes = useStore(
     (state) => state.cbbrAgencyCategoryResponseCheckboxes,
   );
@@ -233,13 +223,13 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
       // Filter out if it does not match one of the user selected filters
       if (
         cbbrPolicyAreaId !== null &&
-        d.properties.policyAreaId !== parseInt(cbbrPolicyAreaId)
+        d.properties.policyAreaId !== cbbrPolicyAreaId
       )
         return 0;
 
       if (
         cbbrNeedGroupId !== null &&
-        d.properties.needGroupId !== parseInt(cbbrNeedGroupId)
+        d.properties.needGroupId !== cbbrNeedGroupId
       )
         return 0;
 
