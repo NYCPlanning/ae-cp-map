@@ -43,7 +43,6 @@ import { SearchByAttributeMenu } from "../components/SearchByAttributeMenu";
 import { env } from "../utils/env";
 import {
   BoroughId,
-  CommunityBoardBudgetRequestAgencyCategoryResponseId,
   BoundaryType,
   FacilityType,
   FacilityJurisdiction,
@@ -71,13 +70,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const boroughId = url.searchParams.get("boroughId") as BoroughId;
   const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
     getAppliedFilters(url.searchParams);
-  const cbbrAgencyCategoryResponseIdsParam = url.searchParams.get(
-    "cbbrAgencyCategoryResponseIds",
-  ) as CommunityBoardBudgetRequestAgencyCategoryResponseId;
-  const cbbrAgencyCategoryResponseIds =
-    cbbrAgencyCategoryResponseIdsParam === null
-      ? []
-      : cbbrAgencyCategoryResponseIdsParam.split(",");
   const facilityTypesParam = url.searchParams.get("facilityTypes");
   const facilityTypes =
     facilityTypesParam === null
@@ -177,7 +169,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrNeedGroups,
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
-        cbbrAgencyCategoryResponseIds,
         facilityTypes,
         facilityOversightAgency,
         facilityAgencies,
@@ -205,7 +196,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrNeedGroups,
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
-        cbbrAgencyCategoryResponseIds,
         facilityTypes,
         facilityOversightAgency,
         facilityAgencies,
@@ -232,7 +222,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       cbbrNeedGroups,
       cbbrAgencies,
       cbbrAgencyCategoryResponses,
-      cbbrAgencyCategoryResponseIds,
       facilityTypes,
       facilityOversightAgency,
       facilityAgencies,
@@ -254,7 +243,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     cbbrNeedGroups,
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
-    cbbrAgencyCategoryResponseIds,
     facilityTypes,
     facilityOversightAgency,
     facilityAgencies,
@@ -300,7 +288,6 @@ export default function MapPage() {
     cbbrNeedGroups,
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
-    cbbrAgencyCategoryResponseIds,
     facilityTypes,
     facilityOversightAgency,
     facilityAgencies,
@@ -312,30 +299,13 @@ export default function MapPage() {
   } = useLoaderData<typeof loader>();
 
   const {
-    initializeCbbrAgencyCategoryResponseCheckboxes,
     initializeFacilityTypeCheckboxes,
     initializeFacilityJurisdictionCheckboxes,
-    updateAllCbbrAgencyCategoryResponseCheckboxesByValue,
     initializeAllFacilityCategoryCheckboxes,
     updateAllFacilityCategoryCheckboxesByValue,
   } = useStore((state) => state);
 
   useEffect(() => {
-    if (cbbrAgencyCategoryResponseIds.length === 0) {
-      initializeCbbrAgencyCategoryResponseCheckboxes({
-        checkboxes: cbbrAgencyCategoryResponses,
-        cbbrAgencyCategoryResponseIds: cbbrAgencyCategoryResponses.map(
-          (resp) => resp.id,
-        ),
-      });
-    } else {
-      initializeCbbrAgencyCategoryResponseCheckboxes({
-        checkboxes: cbbrAgencyCategoryResponses,
-        cbbrAgencyCategoryResponseIds: cbbrAgencyCategoryResponseIds.map((id) =>
-          parseInt(id),
-        ),
-      });
-    }
     initializeFacilityTypeCheckboxes({
       checkboxes: ["Public", "Non-public", "Not specified"],
       facilityTypes:
@@ -369,7 +339,6 @@ export default function MapPage() {
   };
 
   const clearCbbrProjectFilters = () => {
-    updateAllCbbrAgencyCategoryResponseCheckboxesByValue(true);
     updateSearchParams({
       cbbrPolicyAreaId: null,
       cbbrNeedGroupId: null,
@@ -764,9 +733,6 @@ export default function MapPage() {
                               facilityOversightAgency: null,
                               facilityJurisdictions: null,
                             });
-                            updateAllCbbrAgencyCategoryResponseCheckboxesByValue(
-                              true,
-                            );
                             initializeFacilityTypeCheckboxes({
                               checkboxes: [
                                 "Public",

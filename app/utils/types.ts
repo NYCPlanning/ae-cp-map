@@ -16,7 +16,6 @@ export type CommitmentTotalInputsAreValid = boolean;
 export type CommunityBoardBudgetRequestPolicyAreaId = null | string;
 export type CommunityBoardBudgetRequestNeedGroupId = null | string;
 export type CommunityBoardBudgetRequestAgencyInitials = string | null;
-export type CommunityBoardBudgetRequestAgencyCategoryResponseId = string | null;
 export type FacilityType = "Public" | "Non-public" | "Not specified";
 export type FacilityTypes = FacilityType[] | null;
 export type FacilityOversightAgency = null | string;
