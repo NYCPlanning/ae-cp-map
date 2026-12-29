@@ -36,8 +36,8 @@ import {
 } from "@nycplanning/streetscape";
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
-import { getAppliedFilters } from "~/utils/applied-filters";
 import { useLatestSearchParams } from "~/utils/utils";
+import { getAppliedFilters, useAppliedFilters } from "~/utils/applied-filters";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -306,15 +306,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function ResultsPanel() {
   const {
-    cbbrAgencyCategoryResponseCheckboxes,
     facilityJurisdictionCheckboxes,
     facilityTypeCheckboxes,
     facilitySubgroupCheckboxes,
   } = useStore((state) => state);
 
-  const zeroCBBRs = !cbbrAgencyCategoryResponseCheckboxes.some(
-    (c) => c.checked === true,
-  );
+  const { cbbrAgencyCategoryResponseIds } = useAppliedFilters();
+  // An empty list is left out of the API request, which then returns everything
+  const zeroCBBRs = cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
     !facilityJurisdictionCheckboxes.some((c) => c.checked === true) ||

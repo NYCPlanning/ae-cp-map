@@ -12,7 +12,6 @@ import { env } from "~/utils/env";
 import { CommunityBoardBudgetRequestType } from "~/gen";
 import { IconClusterLayer } from "./icon-cluster-layer";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
-import { useStore } from "~/store";
 import { useAppliedFilters } from "~/utils/applied-filters";
 import { POLICY_AREA_ICONS_MAP } from "~/utils/constants";
 
@@ -65,14 +64,12 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
       : boroughId === null || boundaryId === null
         ? null
         : [`${boroughId}${boundaryId}`];
-  const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
-    useAppliedFilters();
-  const cbbrAgencyCategoryResponseCheckboxes = useStore(
-    (state) => state.cbbrAgencyCategoryResponseCheckboxes,
-  );
-  const cbbrAgencyCategoryResponseIds = cbbrAgencyCategoryResponseCheckboxes
-    .filter((acr) => acr.checked === true)
-    .map((acr) => acr.id);
+  const {
+    cbbrPolicyAreaId,
+    cbbrNeedGroupId,
+    cbbrAgencyInitials,
+    cbbrAgencyCategoryResponseIds,
+  } = useAppliedFilters();
 
   const onCapitalProjectsInCityCouncilDistrictPath =
     boundaryType === "ccd" && boundaryId !== null;
@@ -107,7 +104,7 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
     cbbrPolicyAreaId !== null ||
     cbbrNeedGroupId !== null ||
     cbbrAgencyInitials !== null ||
-    cbbrAgencyCategoryResponseIds.length < 6;
+    cbbrAgencyCategoryResponseIds !== null;
 
   return new MVTLayer<
     CommunityBoardBudgetRequestProperties,
@@ -118,11 +115,11 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
   >({
     id: "communityBoardBudgetRequests",
     data:
-      cbbrAgencyCategoryResponseIds.length > 0
-        ? [
+      cbbrAgencyCategoryResponseIds?.length === 0
+        ? null
+        : [
             `${zoningApiUrl}/api/${endpointPrefix}community-board-budget-requests/{z}/{x}/{y}.pbf`,
-          ]
-        : null,
+          ],
     visible,
     uniqueIdProperty: "id",
     getFillColor: ({ properties }) => {
@@ -240,7 +237,7 @@ export function useCommunityBoardBudgetRequestsLayer(opts: {
         return 0;
 
       if (
-        cbbrAgencyCategoryResponseIds.length > 0 &&
+        cbbrAgencyCategoryResponseIds !== null &&
         !cbbrAgencyCategoryResponseIds.includes(
           parseInt(d.properties.agencyCategoryResponseId),
         )
