@@ -1,36 +1,22 @@
-import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
-import {
-  CommunityBoardBudgetRequestAgencyCategoryResponseId,
-  QueryParams,
-} from "../../utils/types";
+import type { CommunityBoardBudgetRequestAgencyCategoryResponse } from "~/gen";
+import { updateSelectedCheckboxOptions } from "~/utils/applied-filters";
 import { FilterCheckbox } from ".";
-import { useStore } from "~/store";
+import { FilterCheckboxGroup } from "./FilterCheckboxGroup";
 
-export interface CommunityBoardBudgetRequestAgencyCategoryResponseProps {
-  onCheckedChange: (
-    value: CommunityBoardBudgetRequestAgencyCategoryResponseId,
-  ) => void;
-  dismissWelcomeAndUpdateSearchParams: (
-    newPath: string,
-    changes: QueryParams,
-  ) => void;
+export interface CbbrAgencyCategoryResponseCheckboxProps {
+  cbbrAgencyCategoryResponses: CommunityBoardBudgetRequestAgencyCategoryResponse[];
+  /** Null checks every response, and an empty list checks none */
+  selectedIds: number[] | null;
+  onSelectedIdsChange: (selectedIds: number[] | null) => void;
 }
 
 export function CbbrAgencyCategoryResponseCheckbox({
-  onCheckedChange = () => null,
-  dismissWelcomeAndUpdateSearchParams,
-}: CommunityBoardBudgetRequestAgencyCategoryResponseProps) {
-  const cbbrAgencyCategoryResponseCheckboxes = useStore(
-    (state) => state.cbbrAgencyCategoryResponseCheckboxes,
-  );
-  const selectedCount = cbbrAgencyCategoryResponseCheckboxes.filter(
-    (c) => c.checked === true,
-  ).length;
-  const isEverySelected =
-    selectedCount === cbbrAgencyCategoryResponseCheckboxes.length;
-  const updateAllCbbrAgencyCategoryResponseCheckboxesByValue = useStore(
-    (state) => state.updateAllCbbrAgencyCategoryResponseCheckboxesByValue,
-  );
+  cbbrAgencyCategoryResponses,
+  selectedIds,
+  onSelectedIdsChange,
+}: CbbrAgencyCategoryResponseCheckboxProps) {
+  const isEveryIdSelected = selectedIds === null;
+  const allIds = cbbrAgencyCategoryResponses.map(({ id }) => id);
 
   return (
     <FilterCheckboxGroup
@@ -44,38 +30,27 @@ export function CbbrAgencyCategoryResponseCheckbox({
         key={"all"}
         checkboxValue={"all"}
         checkboxLabel={"Select All"}
-        isChecked={selectedCount > 0}
-        isIndeterminate={
-          selectedCount > 0 &&
-          selectedCount !== cbbrAgencyCategoryResponseCheckboxes.length
+        isChecked={isEveryIdSelected || selectedIds.length > 0}
+        isIndeterminate={!isEveryIdSelected && selectedIds.length > 0}
+        // Unselect everything if everything is selected, or else select everything
+        onCheckedChange={() =>
+          onSelectedIdsChange(isEveryIdSelected ? [] : null)
         }
-        onCheckedChange={() => {
-          updateAllCbbrAgencyCategoryResponseCheckboxesByValue(
-            !isEverySelected,
-          );
-          dismissWelcomeAndUpdateSearchParams(
-            "/community-board-budget-requests",
-            {
-              // Unselect everything if everything is selected, or else select everything
-              cbbrAgencyCategoryResponseIds: isEverySelected ? [] : null,
-            },
-          );
-        }}
       />
-      {cbbrAgencyCategoryResponseCheckboxes.map((cbbrACR) => {
-        return (
-          <FilterCheckbox
-            key={cbbrACR.id}
-            checkboxValue={cbbrACR.id}
-            checkboxLabel={cbbrACR.description.replace(".", "")}
-            isChecked={cbbrACR.checked}
-            onCheckedChange={(value) => {
-              onCheckedChange(String(value));
-            }}
-            indentLevel={1}
-          />
-        );
-      })}
+      {cbbrAgencyCategoryResponses.map(({ id, description }) => (
+        <FilterCheckbox
+          key={id}
+          checkboxValue={id}
+          checkboxLabel={description.replace(".", "")}
+          isChecked={isEveryIdSelected || selectedIds.includes(id)}
+          onCheckedChange={() =>
+            onSelectedIdsChange(
+              updateSelectedCheckboxOptions(selectedIds, id, allIds),
+            )
+          }
+          indentLevel={1}
+        />
+      ))}
     </FilterCheckboxGroup>
   );
 }

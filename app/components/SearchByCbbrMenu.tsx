@@ -5,10 +5,7 @@ import {
   AccordionPanel,
   Text,
 } from "@nycplanning/streetscape";
-import {
-  updateSelectedCheckboxOptions,
-  useAppliedFilters,
-} from "../utils/applied-filters";
+import { useAppliedFilters } from "../utils/applied-filters";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
   Agency,
@@ -23,7 +20,6 @@ import {
   CommunityBoardBudgetRequestAgencyDropdown,
 } from "./DropdownControl";
 import { CbbrAgencyCategoryResponseCheckbox } from "./CheckboxControl";
-import { useStore } from "~/store";
 
 export interface SearchByCbbrMenuProps {
   cbbrPolicyAreas: Array<CommunityBoardBudgetRequestPolicyArea> | null;
@@ -46,26 +42,18 @@ export const SearchByCbbrMenu = ({
 }: SearchByCbbrMenuProps) => {
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
-    useAppliedFilters();
-  const cbbrAgencyCategoryResponseIds = useStore(
-    (state) => state.cbbrAgencyCategoryResponseCheckboxes,
-  )
-    .filter((cb) => cb.checked === true)
-    .map((cb) => cb.id);
-  const updateCbbrAgencyCategoryResponseCheckboxById = useStore(
-    (state) => state.updateCbbrAgencyCategoryResponseCheckboxById,
-  );
+  const {
+    cbbrPolicyAreaId,
+    cbbrNeedGroupId,
+    cbbrAgencyInitials,
+    cbbrAgencyCategoryResponseIds,
+  } = useAppliedFilters();
 
   const appliedFilters: number[] = [
     cbbrPolicyAreaId !== null ? 1 : 0,
     cbbrNeedGroupId !== null ? 1 : 0,
     cbbrAgencyInitials !== null ? 1 : 0,
-    cbbrAgencyCategoryResponseIds !== null &&
-    cbbrAgencyCategoryResponses !== null &&
-    cbbrAgencyCategoryResponseIds.length < cbbrAgencyCategoryResponses.length
-      ? cbbrAgencyCategoryResponseIds.length
-      : 0,
+    cbbrAgencyCategoryResponseIds?.length ?? 0,
   ];
   const appliedFilterCount = appliedFilters.reduce(
     (acc, curr) => acc + curr,
@@ -146,27 +134,14 @@ export const SearchByCbbrMenu = ({
           }}
         />
         <CbbrAgencyCategoryResponseCheckbox
-          onCheckedChange={(value) => {
-            if (value === null)
-              throw new Error(
-                "Unexpected null for agency category response id",
-              );
-            const id = parseInt(value);
-            updateCbbrAgencyCategoryResponseCheckboxById(id);
+          cbbrAgencyCategoryResponses={cbbrAgencyCategoryResponses}
+          selectedIds={cbbrAgencyCategoryResponseIds}
+          onSelectedIdsChange={(selectedIds) => {
             dismissWelcomeAndUpdateSearchParams(
               "/community-board-budget-requests",
-              {
-                cbbrAgencyCategoryResponseIds: updateSelectedCheckboxOptions(
-                  cbbrAgencyCategoryResponseIds,
-                  id,
-                  cbbrAgencyCategoryResponses.map(({ id }) => id),
-                ),
-              },
+              { cbbrAgencyCategoryResponseIds: selectedIds },
             );
           }}
-          dismissWelcomeAndUpdateSearchParams={
-            dismissWelcomeAndUpdateSearchParams
-          }
         />
       </AccordionPanel>
     </AccordionItem>
