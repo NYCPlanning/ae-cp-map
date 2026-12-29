@@ -8,6 +8,7 @@ import {
   FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey,
 } from "~/gen";
 import { env } from "~/utils/env";
+import { splitSearchParam } from "~/utils/utils";
 const { zoningApiUrl } = env;
 
 export interface ExportDataModalBaseProps {
@@ -424,11 +425,8 @@ export const createExportDataModalStore: StateCreator<ExportDataModalStore> = (
       {
         cbbrType: "C",
         cbbrAgencyCategoryResponseIds:
-          cbbrAgencyCategoryResponseIds === null
-            ? undefined
-            : cbbrAgencyCategoryResponseIds
-                .split(",")
-                .map((item) => parseInt(item)),
+          splitSearchParam(cbbrAgencyCategoryResponseIds, parseInt) ??
+          undefined,
         cbbrNeedGroupId:
           cbbrNeedGroupId === null ? undefined : parseInt(cbbrNeedGroupId),
         cbbrPolicyAreaId:

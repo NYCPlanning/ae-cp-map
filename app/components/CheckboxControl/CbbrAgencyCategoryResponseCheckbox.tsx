@@ -26,6 +26,8 @@ export function CbbrAgencyCategoryResponseCheckbox({
   const selectedCount = cbbrAgencyCategoryResponseCheckboxes.filter(
     (c) => c.checked === true,
   ).length;
+  const isEverySelected =
+    selectedCount === cbbrAgencyCategoryResponseCheckboxes.length;
   const updateAllCbbrAgencyCategoryResponseCheckboxesByValue = useStore(
     (state) => state.updateAllCbbrAgencyCategoryResponseCheckboxesByValue,
   );
@@ -48,15 +50,14 @@ export function CbbrAgencyCategoryResponseCheckbox({
           selectedCount !== cbbrAgencyCategoryResponseCheckboxes.length
         }
         onCheckedChange={() => {
-          if (selectedCount !== cbbrAgencyCategoryResponseCheckboxes.length) {
-            updateAllCbbrAgencyCategoryResponseCheckboxesByValue(true);
-          } else {
-            updateAllCbbrAgencyCategoryResponseCheckboxesByValue(false);
-          }
+          updateAllCbbrAgencyCategoryResponseCheckboxesByValue(
+            !isEverySelected,
+          );
           dismissWelcomeAndUpdateSearchParams(
             "/community-board-budget-requests",
             {
-              cbbrAgencyCategoryResponseIds: null,
+              // Unselect everything if everything is selected, or else select everything
+              cbbrAgencyCategoryResponseIds: isEverySelected ? [] : null,
             },
           );
         }}

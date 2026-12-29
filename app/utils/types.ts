@@ -51,7 +51,7 @@ export type CommunityBoardBudgetRequestAttributeParams = {
   cbbrPolicyAreaId?: CommunityBoardBudgetRequestPolicyAreaId;
   cbbrNeedGroupId?: CommunityBoardBudgetRequestNeedGroupId;
   cbbrAgencyInitials?: CommunityBoardBudgetRequestAgencyInitials;
-  cbbrAgencyCategoryResponseIds?: CommunityBoardBudgetRequestAgencyCategoryResponseId;
+  cbbrAgencyCategoryResponseIds?: number[] | null;
 };
 
 export type FacilityAttributeParams = {

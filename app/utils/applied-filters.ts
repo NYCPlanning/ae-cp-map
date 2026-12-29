@@ -63,6 +63,11 @@ type FilterValues = {
   housingRange: HousingLayerQueryParams["housingRange"];
 };
 
+/**
+ * Null and an empty list mean different things in the filters with many options:
+ * - null: the filter is not applied, so everything is shown
+ * - []: the user unselected every option, so nothing is shown
+ */
 export type AppliedFilters = Pick<FilterValues, FilterName>;
 
 /**

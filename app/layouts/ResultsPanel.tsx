@@ -85,6 +85,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     cbbrPolicyAreaId,
     cbbrNeedGroupId,
     cbbrAgencyInitials,
+    cbbrAgencyCategoryResponseIds,
   } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
@@ -102,9 +103,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
       : boundaryId !== null
         ? [boundaryId]
         : null;
-  const cbbrAgencyCategoryResponseIds = url.searchParams.get(
-    "cbbrAgencyCategoryResponseIds",
-  );
   const communityDistrictIdsString = url.searchParams.get(
     "communityDistrictIds",
   ) as string;
@@ -148,12 +146,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ? { geometry: "Point", buffer, lats: [lat], lons: [lon] }
         : {}),
       cbbrType: "C",
-      cbbrAgencyCategoryResponseIds:
-        cbbrAgencyCategoryResponseIds === null
-          ? undefined
-          : cbbrAgencyCategoryResponseIds
-              .split(",")
-              .map((item) => parseInt(item)),
+      cbbrAgencyCategoryResponseIds: cbbrAgencyCategoryResponseIds ?? undefined,
       cbbrNeedGroupId: cbbrNeedGroupId ?? undefined,
       cbbrPolicyAreaId: cbbrPolicyAreaId ?? undefined,
       agencyInitials: cbbrAgencyInitials ?? undefined,

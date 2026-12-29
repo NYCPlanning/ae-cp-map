@@ -5,7 +5,10 @@ import {
   AccordionPanel,
   Text,
 } from "@nycplanning/streetscape";
-import { useAppliedFilters } from "../utils/applied-filters";
+import {
+  updateSelectedCheckboxOptions,
+  useAppliedFilters,
+} from "../utils/applied-filters";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
   Agency,
@@ -26,7 +29,7 @@ export interface SearchByCbbrMenuProps {
   cbbrPolicyAreas: Array<CommunityBoardBudgetRequestPolicyArea> | null;
   cbbrNeedGroups: Array<CommunityBoardBudgetRequestNeedGroup> | null;
   cbbrAgencies: Array<Agency> | null;
-  cbbrAgencyCategoryResponses: Array<CommunityBoardBudgetRequestAgencyCategoryResponse> | null;
+  cbbrAgencyCategoryResponses: Array<CommunityBoardBudgetRequestAgencyCategoryResponse>;
   onClear: () => void;
   updateFiltersAccordion: () => void;
   isLayerVisible: boolean;
@@ -148,30 +151,16 @@ export const SearchByCbbrMenu = ({
               throw new Error(
                 "Unexpected null for agency category response id",
               );
-            let nextValue: Array<number> | null;
-            if (cbbrAgencyCategoryResponseIds === null) {
-              nextValue = [parseInt(value)];
-            } else if (
-              cbbrAgencyCategoryResponseIds.includes(parseInt(value))
-            ) {
-              const removedValue = cbbrAgencyCategoryResponseIds.filter(
-                (item) => item !== parseInt(value),
-              );
-              nextValue = removedValue.length === 0 ? null : removedValue;
-            } else {
-              nextValue = cbbrAgencyCategoryResponseIds.concat([
-                parseInt(value),
-              ]);
-            }
-            updateCbbrAgencyCategoryResponseCheckboxById(parseInt(value));
+            const id = parseInt(value);
+            updateCbbrAgencyCategoryResponseCheckboxById(id);
             dismissWelcomeAndUpdateSearchParams(
               "/community-board-budget-requests",
               {
-                cbbrAgencyCategoryResponseIds:
-                  nextValue === null ||
-                  nextValue.length === cbbrAgencyCategoryResponses?.length
-                    ? null
-                    : String(nextValue),
+                cbbrAgencyCategoryResponseIds: updateSelectedCheckboxOptions(
+                  cbbrAgencyCategoryResponseIds,
+                  id,
+                  cbbrAgencyCategoryResponses.map(({ id }) => id),
+                ),
               },
             );
           }}
