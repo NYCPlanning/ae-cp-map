@@ -15,6 +15,17 @@ export const PRINT_MAP_WIDTH =
   PAPER_WIDTH - 2 * PAPER_MARGIN - PAPER_SIDEBAR_WIDTH;
 export const PRINT_MAP_HEIGHT = PAPER_HEIGHT - 2 * PAPER_MARGIN;
 
+/** Shrinks the paper until it fits, but never enlarges it */
+export function getPaperScale({
+  width,
+  height,
+}: {
+  width: number;
+  height: number;
+}) {
+  return Math.min(1, width / PAPER_WIDTH, height / PAPER_HEIGHT);
+}
+
 const FIT_PADDING = 32;
 // Keeps some street context around a small radius or an address without one
 const FIT_MAX_ZOOM = 16;
