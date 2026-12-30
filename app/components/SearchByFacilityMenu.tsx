@@ -146,10 +146,7 @@ export const SearchByFacilityMenu = ({
             if (facilityTypeIds === null) {
               nextValue = [value];
             } else if (facilityTypeIds.includes(value)) {
-              const removedValue = facilityTypeIds.filter(
-                (item) => item !== value,
-              );
-              nextValue = removedValue.length === 0 ? null : removedValue;
+              nextValue = facilityTypeIds.filter((item) => item !== value);
             } else {
               nextValue = facilityTypeIds.concat([value]);
             }

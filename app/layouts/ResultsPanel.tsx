@@ -5,7 +5,6 @@ import {
   findFacilities,
   findCommunityBoardBudgetRequests,
   FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey,
-  FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey,
 } from "~/gen";
 import {
   data,
@@ -86,6 +85,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     cbbrNeedGroupId,
     cbbrAgencyInitials,
     cbbrAgencyCategoryResponseIds,
+    facilityTypes,
     facilityOversightAgency,
   } = getAppliedFilters(url.searchParams);
 
@@ -220,7 +220,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
   const facilityOffset = (facilitiesPage - 1) * itemsPerPage;
   const facilityJurisdictions = url.searchParams.get("facilityJurisdictions");
-  const facilityTypes = url.searchParams.get("facilityTypes");
   const facilityCategoryIds = url.searchParams.get("facilityCategoryIds");
   const facilityGroupIds = url.searchParams.get("facilityGroupIds");
   const facilitySubgroupIds = url.searchParams.get("facilitySubgroupIds");
@@ -249,12 +248,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
           : (facilityJurisdictions.split(
               ",",
             ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[]),
-      facilityOperatorTypes:
-        facilityTypes === null
-          ? undefined
-          : (facilityTypes.split(
-              ",",
-            ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[]),
+      facilityOperatorTypes: facilityTypes ?? undefined,
       facilityOversightAgency: facilityOversightAgency ?? undefined,
       facilityCategoryIds:
         facilityCategoryIds === null
