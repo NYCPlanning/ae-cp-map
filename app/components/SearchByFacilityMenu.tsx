@@ -111,10 +111,9 @@ export const SearchByFacilityMenu = ({
             if (facilityJurisdictionIds === null) {
               nextValue = [value];
             } else if (facilityJurisdictionIds.includes(value)) {
-              const removedValue = facilityJurisdictionIds.filter(
+              nextValue = facilityJurisdictionIds.filter(
                 (item) => item !== value,
               );
-              nextValue = removedValue.length === 0 ? null : removedValue;
             } else {
               nextValue = facilityJurisdictionIds.concat([value]);
             }
