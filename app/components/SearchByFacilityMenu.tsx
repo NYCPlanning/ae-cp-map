@@ -7,12 +7,12 @@ import {
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
 import {
-  FacilityOversightAgency,
   FacilityJurisdiction,
   FacilityJurisdictions,
   FacilityType,
   FacilityTypes,
 } from "../utils/types";
+import { useAppliedFilters } from "../utils/applied-filters";
 import { ClearFilterBtn } from "./ClearFilter";
 import { OversightAgencyDropdown } from "./DropdownControl";
 import {
@@ -27,7 +27,6 @@ export interface SearchByFacilityMenuProps {
   onClear: () => void;
   updateFiltersAccordion: () => void;
   facilityAgencies: Array<Agency> | null;
-  facilityOversightAgency: FacilityOversightAgency;
   isLayerVisible: boolean;
 }
 
@@ -35,11 +34,12 @@ export const SearchByFacilityMenu = ({
   onClear,
   updateFiltersAccordion,
   facilityAgencies,
-  facilityOversightAgency,
   isLayerVisible,
 }: SearchByFacilityMenuProps) => {
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
+
+  const { facilityOversightAgency } = useAppliedFilters();
 
   const facilityTypeIds = useStore((state) => state.facilityTypeCheckboxes)
     .filter((ft) => ft.checked === true)

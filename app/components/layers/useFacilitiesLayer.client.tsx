@@ -18,6 +18,7 @@ import {
 } from "../../utils/types";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
 
 const { zoningApiUrl } = env;
 export interface FacilityProperties {
@@ -75,7 +76,7 @@ export function useFacilitiesLayer({
       ? [undefined, undefined]
       : pin.split(",").map((d) => parseFloat(d));
 
-  const facilityOversightAgency = searchParams.get("facilityOversightAgency");
+  const { facilityOversightAgency } = useAppliedFilters();
 
   const {
     facilityJurisdictionCheckboxes,

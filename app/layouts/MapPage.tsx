@@ -98,10 +98,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       ? []
       : facilitySubgroupIdsParam.split(",").map((id) => parseInt(id));
 
-  const facilityOversightAgency = url.searchParams.get(
-    "facilityOversightAgency",
-  );
-
   const { managingAgencies } = await findCapitalProjectManagingAgencies({
     baseURL: `${env.zoningApiUrl}/api`,
   });
@@ -170,7 +166,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
         facilityTypes,
-        facilityOversightAgency,
         facilityAgencies,
         facilityJurisdictions,
         facilityCategoriesList,
@@ -197,7 +192,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
         facilityTypes,
-        facilityOversightAgency,
         facilityAgencies,
         facilityJurisdictions,
         facilityCategoriesList,
@@ -223,7 +217,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       cbbrAgencies,
       cbbrAgencyCategoryResponses,
       facilityTypes,
-      facilityOversightAgency,
       facilityAgencies,
       facilityJurisdictions,
       facilityCategoriesList,
@@ -244,7 +237,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
     facilityTypes,
-    facilityOversightAgency,
     facilityAgencies,
     facilityJurisdictions,
     facilityCategoriesList,
@@ -289,7 +281,6 @@ export default function MapPage() {
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
     facilityTypes,
-    facilityOversightAgency,
     facilityAgencies,
     facilityJurisdictions,
     facilityCategoriesList,
@@ -801,7 +792,6 @@ export default function MapPage() {
                             onClear={clearFacilityFilters}
                             updateFiltersAccordion={updateFiltersAccordion(3)}
                             facilityAgencies={facilityAgencies}
-                            facilityOversightAgency={facilityOversightAgency}
                             isLayerVisible={showFacilities}
                           />
                         </Box>
