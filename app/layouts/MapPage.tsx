@@ -41,7 +41,7 @@ import {
 } from "../gen";
 import { SearchByAttributeMenu } from "../components/SearchByAttributeMenu";
 import { env } from "../utils/env";
-import { BoroughId, BoundaryType, FacilityJurisdiction } from "../utils/types";
+import { BoroughId, BoundaryType } from "../utils/types";
 import { HowToUseThisTool } from "../components/AdminDropdownContent/HowToUseThisTool";
 import {
   CapitalProjectLayerToggle,
@@ -65,13 +65,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const boroughId = url.searchParams.get("boroughId") as BoroughId;
   const { cbbrPolicyAreaId, cbbrNeedGroupId, cbbrAgencyInitials } =
     getAppliedFilters(url.searchParams);
-  const facilityJurisdictionsParam = url.searchParams.get(
-    "facilityJurisdictions",
-  );
-  const facilityJurisdictions =
-    facilityJurisdictionsParam === null
-      ? []
-      : (facilityJurisdictionsParam.split(",") as FacilityJurisdiction[]);
   const facilityCategoryIdsParam = url.searchParams.get("facilityCategoryIds");
   const facilityCategoryIds =
     facilityCategoryIdsParam === null
@@ -156,7 +149,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
         facilityAgencies,
-        facilityJurisdictions,
         facilityCategoriesList,
         facilityCategoryIds,
         facilityGroupIds,
@@ -181,7 +173,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
         cbbrAgencies,
         cbbrAgencyCategoryResponses,
         facilityAgencies,
-        facilityJurisdictions,
         facilityCategoriesList,
         facilityCategoryIds,
         facilityGroupIds,
@@ -205,7 +196,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       cbbrAgencies,
       cbbrAgencyCategoryResponses,
       facilityAgencies,
-      facilityJurisdictions,
       facilityCategoriesList,
       facilityCategoryIds,
       facilityGroupIds,
@@ -224,7 +214,6 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
     facilityAgencies,
-    facilityJurisdictions,
     facilityCategoriesList,
     facilityCategoryIds,
     facilityGroupIds,
@@ -267,7 +256,6 @@ export default function MapPage() {
     cbbrAgencies,
     cbbrAgencyCategoryResponses,
     facilityAgencies,
-    facilityJurisdictions,
     facilityCategoriesList,
     facilityCategoryIds,
     facilityGroupIds,
@@ -275,19 +263,11 @@ export default function MapPage() {
   } = useLoaderData<typeof loader>();
 
   const {
-    initializeFacilityJurisdictionCheckboxes,
     initializeAllFacilityCategoryCheckboxes,
     updateAllFacilityCategoryCheckboxesByValue,
   } = useStore((state) => state);
 
   useEffect(() => {
-    initializeFacilityJurisdictionCheckboxes({
-      checkboxes: ["City", "State", "Federal", "County", "Not specified"],
-      facilityJurisdictions:
-        facilityJurisdictions.length === 0
-          ? ["City", "State", "Federal", "County", "Not specified"]
-          : facilityJurisdictions,
-    });
     initializeAllFacilityCategoryCheckboxes({
       facilityCategoriesList,
       facilityCategoryIds,
@@ -316,16 +296,6 @@ export default function MapPage() {
   };
 
   const clearFacilityFilters = () => {
-    initializeFacilityJurisdictionCheckboxes({
-      checkboxes: ["City", "State", "Federal", "County", "Not specified"],
-      facilityJurisdictions: [
-        "City",
-        "State",
-        "Federal",
-        "County",
-        "Not specified",
-      ],
-    });
     updateAllFacilityCategoryCheckboxesByValue(true);
     updateSearchParams({
       facilityTypes: null,
@@ -696,22 +666,6 @@ export default function MapPage() {
                               facilityTypes: null,
                               facilityOversightAgency: null,
                               facilityJurisdictions: null,
-                            });
-                            initializeFacilityJurisdictionCheckboxes({
-                              checkboxes: [
-                                "City",
-                                "State",
-                                "Federal",
-                                "County",
-                                "Not specified",
-                              ],
-                              facilityJurisdictions: [
-                                "City",
-                                "State",
-                                "Federal",
-                                "County",
-                                "Not specified",
-                              ],
                             });
                           }}
                         >
