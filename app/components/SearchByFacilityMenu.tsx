@@ -15,12 +15,13 @@ import {
   FacilityCategoryCheckboxMenu,
 } from "./CheckboxControl";
 import { hasNoFacilityCategories } from "~/utils/facility-categories";
-import { Agency } from "~/gen";
+import { Agency, FacilityCategory } from "~/gen";
 
 export interface SearchByFacilityMenuProps {
   onClear: () => void;
   updateFiltersAccordion: () => void;
   facilityAgencies: Array<Agency> | null;
+  facilityCategoriesList: FacilityCategory[];
   isLayerVisible: boolean;
 }
 
@@ -28,6 +29,7 @@ export const SearchByFacilityMenu = ({
   onClear,
   updateFiltersAccordion,
   facilityAgencies,
+  facilityCategoriesList,
   isLayerVisible,
 }: SearchByFacilityMenuProps) => {
   const dismissWelcomeAndUpdateSearchParams =
@@ -120,7 +122,9 @@ export const SearchByFacilityMenu = ({
             });
           }}
         />
-        <FacilityCategoryCheckboxMenu />
+        <FacilityCategoryCheckboxMenu
+          facilityCategoriesList={facilityCategoriesList}
+        />
       </AccordionPanel>
     </AccordionItem>
   );

@@ -9,11 +9,17 @@ import {
   FormLabel,
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
+import type { FacilityCategory } from "~/gen";
 import { useStore } from "~/store";
 
-export function FacilityCategoryCheckboxMenu() {
+export interface FacilityCategoryCheckboxMenuProps {
+  facilityCategoriesList: FacilityCategory[];
+}
+
+export function FacilityCategoryCheckboxMenu({
+  facilityCategoriesList,
+}: FacilityCategoryCheckboxMenuProps) {
   const {
-    facilityCategoryCheckboxes,
     facilitySubgroupCheckboxes,
     updateAllFacilityCategoryCheckboxesByValue,
   } = useStore((state) => state);
@@ -77,10 +83,10 @@ export function FacilityCategoryCheckboxMenu() {
                 paddingLeft={0}
                 flexDirection={"column"}
               >
-                {facilityCategoryCheckboxes.map((facilityCategoryCheckbox) => (
+                {facilityCategoriesList.map((category) => (
                   <FacilityCategoryCheckbox
-                    key={`category-${facilityCategoryCheckbox.id}`}
-                    facilityCategoryCheckbox={facilityCategoryCheckbox}
+                    key={`category-${category.id}`}
+                    category={category}
                   />
                 ))}
               </AccordionPanel>

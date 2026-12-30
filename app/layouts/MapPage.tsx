@@ -707,6 +707,7 @@ export default function MapPage() {
                             onClear={clearFacilityFilters}
                             updateFiltersAccordion={updateFiltersAccordion(3)}
                             facilityAgencies={facilityAgencies}
+                            facilityCategoriesList={facilityCategoriesList}
                             isLayerVisible={showFacilities}
                           />
                         </Box>

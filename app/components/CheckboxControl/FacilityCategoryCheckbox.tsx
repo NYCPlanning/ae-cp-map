@@ -1,5 +1,5 @@
 import { FilterCheckbox } from ".";
-import type { FacilityCategoryCheckboxProps } from "~/store/facility-category";
+import type { FacilityCategory } from "~/gen";
 import {
   Accordion,
   AccordionButton,
@@ -16,13 +16,13 @@ import { useStore } from "~/store";
 import { FacilityGroupCheckbox } from "./FacilityGroupCheckbox";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
 
-export interface FacilityCategoryCheckboxComponentProps {
-  facilityCategoryCheckbox: FacilityCategoryCheckboxProps;
+export interface FacilityCategoryCheckboxProps {
+  category: FacilityCategory;
 }
 
 export function FacilityCategoryCheckbox({
-  facilityCategoryCheckbox,
-}: FacilityCategoryCheckboxComponentProps) {
+  category,
+}: FacilityCategoryCheckboxProps) {
   const {
     facilityGroupCheckboxes,
     facilitySubgroupCheckboxes,
@@ -32,23 +32,21 @@ export function FacilityCategoryCheckbox({
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
   const isCategoryChecked = facilitySubgroupCheckboxes.some(
-    (c) => c.checked && c.facilityCategoryId === facilityCategoryCheckbox.id,
+    (c) => c.checked && c.facilityCategoryId === category.id,
   );
   const isCategoryIndeterminate =
     isCategoryChecked &&
     facilitySubgroupCheckboxes.some(
-      (c) => !c.checked && c.facilityCategoryId === facilityCategoryCheckbox.id,
+      (c) => !c.checked && c.facilityCategoryId === category.id,
     );
 
   return (
     <Accordion allowToggle width={"100%"} fontSize="xs" marginBottom={1}>
       <AccordionItem
         border={"1px solid"}
-        borderColor={FACILITY_CATEGORY_ID_COLORS.get(
-          facilityCategoryCheckbox.id,
-        )}
+        borderColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
         borderRadius={2}
-        bg={`${FACILITY_CATEGORY_ID_COLORS.get(facilityCategoryCheckbox.id)}1A`}
+        bg={`${FACILITY_CATEGORY_ID_COLORS.get(category.id)}1A`}
         p={0}
       >
         {() => (
@@ -56,7 +54,7 @@ export function FacilityCategoryCheckbox({
             <AccordionButton
               p={2}
               _hover={{
-                backgroundColor: `${FACILITY_CATEGORY_ID_COLORS.get(facilityCategoryCheckbox.id)}26`,
+                backgroundColor: `${FACILITY_CATEGORY_ID_COLORS.get(category.id)}26`,
               }}
               width={"100%"}
               justifyContent={"space-between"}
@@ -64,14 +62,14 @@ export function FacilityCategoryCheckbox({
               alignItems={"flex-start"}
             >
               <FilterCheckbox
-                key={`facility-category-${facilityCategoryCheckbox.id}`}
-                checkboxValue={facilityCategoryCheckbox.id}
-                checkboxLabel={facilityCategoryCheckbox.shortName || ""}
+                key={`facility-category-${category.id}`}
+                checkboxValue={category.id}
+                checkboxLabel={category.shortName || ""}
                 isChecked={isCategoryChecked}
                 isIndeterminate={isCategoryIndeterminate}
                 onCheckedChange={() => {
                   updateFacilityCategoryCheckboxById({
-                    checkboxId: facilityCategoryCheckbox.id,
+                    checkboxId: category.id,
                     dismissWelcomeAndUpdateSearchParams,
                   });
                 }}
@@ -82,16 +80,11 @@ export function FacilityCategoryCheckbox({
                   marginY={1.5}
                   w={2}
                   h={2}
-                  bg={FACILITY_CATEGORY_ID_COLORS.get(
-                    facilityCategoryCheckbox.id,
-                  )}
+                  bg={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
                   borderRadius={"2px"}
                 />
-                {facilityCategoryCheckbox.description !== null && (
-                  <Tooltip
-                    label={facilityCategoryCheckbox.description}
-                    maxW={"240px"}
-                  >
+                {category.description !== null && (
+                  <Tooltip label={category.description} maxW={"240px"}>
                     <InfoIcon />
                   </Tooltip>
                 )}
@@ -100,16 +93,12 @@ export function FacilityCategoryCheckbox({
             </AccordionButton>
             <AccordionPanel padding={0} flexDirection={"column"}>
               {facilityGroupCheckboxes
-                .filter(
-                  (cb) => cb.facilityCategoryId === facilityCategoryCheckbox.id,
-                )
+                .filter((cb) => cb.facilityCategoryId === category.id)
                 .map((facilityGroupCheckbox) => (
                   <FacilityGroupCheckbox
                     key={`group-${facilityGroupCheckbox.id}`}
                     facilityGroupCheckbox={facilityGroupCheckbox}
-                    bgColor={FACILITY_CATEGORY_ID_COLORS.get(
-                      facilityCategoryCheckbox.id,
-                    )}
+                    bgColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
                   />
                 ))}
             </AccordionPanel>
