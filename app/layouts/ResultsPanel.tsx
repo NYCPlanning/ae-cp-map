@@ -290,15 +290,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ResultsPanel() {
-  const { facilityJurisdictionCheckboxes, facilitySubgroupCheckboxes } =
-    useStore((state) => state);
+  const { facilitySubgroupCheckboxes } = useStore((state) => state);
 
-  const { cbbrAgencyCategoryResponseIds, facilityTypes } = useAppliedFilters();
+  const {
+    cbbrAgencyCategoryResponseIds,
+    facilityTypes,
+    facilityJurisdictions,
+  } = useAppliedFilters();
   // An empty list is left out of the API request, which then returns everything
   const zeroCBBRs = cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
-    !facilityJurisdictionCheckboxes.some((c) => c.checked === true) ||
+    facilityJurisdictions?.length === 0 ||
     facilityTypes?.length === 0 ||
     !facilitySubgroupCheckboxes.some((c) => c.checked === true);
 

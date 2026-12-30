@@ -188,7 +188,6 @@ export function ExportDataModal() {
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
     facilityCategoryCheckboxes,
-    facilityJurisdictionCheckboxes,
   } = useStore((state) => state);
   const [isOpen, setIsOpen] = useState(false);
   const onOpen = () => setIsOpen(true);
@@ -332,7 +331,7 @@ export function ExportDataModal() {
       cbbrAgencyCategoryResponseIds === "") ||
     (dataSetForExport === "facilities" &&
       (!facilityCategoryCheckboxes.some((box) => box.checked) ||
-        !facilityJurisdictionCheckboxes.some((box) => box.checked) ||
+        facilityJurisdictions === "" ||
         facilityOperatorTypes === ""));
 
   return (
