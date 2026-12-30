@@ -50,7 +50,7 @@ interface AtlasProps {
   setHoveredOverItem: (newHoveredOverItem: string | null) => void;
   clearCombobox: () => void;
   addressSearchSliderValue: number | undefined;
-  /** Set to false to turn off pan, zoom, hover and clicks */
+  /** Set to false to turn off pan, zoom, hover, clicks and tooltips */
   interactive?: boolean;
 }
 
@@ -222,7 +222,7 @@ export function Atlas({
         return isHovering ? "pointer" : "grab";
       }}
       getTooltip={(data: PickingInfo) => {
-        if (!data.object) return null;
+        if (!interactive || !data.object) return null;
 
         if (data.object.properties?.layerName === "facility") {
           return {
