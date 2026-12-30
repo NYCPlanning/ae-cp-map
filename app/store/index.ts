@@ -1,6 +1,4 @@
 import { create } from "zustand";
-import type { FacilityTypeStore } from "./facility-type";
-import { createFacilityTypeStore } from "./facility-type";
 import type { FacilityJurisdictionStore } from "./facility-jurisdiction";
 import { createFacilityJurisdictionStore } from "./facility-jurisdiction";
 import type { FacilityCategoryStore } from "./facility-category";
@@ -12,15 +10,13 @@ import { createMapTooltipStore } from "./map-tooltip";
 import type { AnnouncementBannerStore } from "./announcement-banner";
 import { createAnnouncementBannerStore } from "./announcement-banner";
 
-export type Store = FacilityTypeStore &
-  FacilityJurisdictionStore &
+export type Store = FacilityJurisdictionStore &
   FacilityCategoryStore &
   ExportDataModalStore &
   MapTooltipStore &
   AnnouncementBannerStore;
 
 export const useStore = create<Store>((...a) => ({
-  ...createFacilityTypeStore(...a),
   ...createFacilityJurisdictionStore(...a),
   ...createFacilityCategoryStore(...a),
   ...createExportDataModalStore(...a),

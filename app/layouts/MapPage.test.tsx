@@ -49,7 +49,6 @@ const loaderData: Awaited<ReturnType<typeof loader>> = {
   cbbrNeedGroups: [],
   cbbrAgencies: [],
   cbbrAgencyCategoryResponses: [],
-  facilityTypes: [],
   facilityAgencies: [],
   facilityJurisdictions: [],
   facilityCategoriesList: [],
