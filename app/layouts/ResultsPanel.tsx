@@ -36,6 +36,7 @@ import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
 import { useLatestSearchParams } from "~/utils/utils";
 import { getAppliedFilters, useAppliedFilters } from "~/utils/applied-filters";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -49,7 +50,6 @@ import { ExportDataModal } from "../components/ExportDataModal";
 import { env } from "~/utils/env";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { SelectedLocations } from "~/components/SelectedLocations";
-import { useStore } from "~/store";
 
 export const policyAreaIcons: Record<
   number,
@@ -281,20 +281,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ResultsPanel() {
-  const { facilitySubgroupCheckboxes } = useStore((state) => state);
-
-  const {
-    cbbrAgencyCategoryResponseIds,
-    facilityTypes,
-    facilityJurisdictions,
-  } = useAppliedFilters();
+  const filters = useAppliedFilters();
   // An empty list is left out of the API request, which then returns everything
-  const zeroCBBRs = cbbrAgencyCategoryResponseIds?.length === 0;
+  const zeroCBBRs = filters.cbbrAgencyCategoryResponseIds?.length === 0;
 
   const zeroFacilities =
-    facilityJurisdictions?.length === 0 ||
-    facilityTypes?.length === 0 ||
-    !facilitySubgroupCheckboxes.some((c) => c.checked === true);
+    filters.facilityJurisdictions?.length === 0 ||
+    filters.facilityTypes?.length === 0 ||
+    hasNoFacilityCategories(filters);
 
   const {
     budgetRequestsResponse,

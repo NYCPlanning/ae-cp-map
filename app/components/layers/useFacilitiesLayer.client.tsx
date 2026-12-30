@@ -17,8 +17,8 @@ import {
   FacilityType,
 } from "../../utils/types";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
-import { useStore } from "~/store";
 import { useAppliedFilters } from "~/utils/applied-filters";
+import { isInFacilityCategories } from "~/utils/facility-categories";
 
 const { zoningApiUrl } = env;
 export interface FacilityProperties {
@@ -76,13 +76,9 @@ export function useFacilitiesLayer({
       ? [undefined, undefined]
       : pin.split(",").map((d) => parseFloat(d));
 
+  const filters = useAppliedFilters();
   const { facilityTypes, facilityOversightAgency, facilityJurisdictions } =
-    useAppliedFilters();
-
-  const { facilitySubgroupCheckboxes } = useStore((state) => state);
-  const facilitySubgroupIds = facilitySubgroupCheckboxes
-    .filter((fs) => fs.checked === true)
-    .map((fs) => fs.id);
+    filters;
 
   return new MVTLayer<
     FacilityProperties,
@@ -137,8 +133,12 @@ export function useFacilitiesLayer({
         !facilityJurisdictions.includes(facilityJurisdiction)
       )
         return 0;
-      if (!facilitySubgroupIds.includes(properties.categorySubgroupId))
-        return 0;
+      const categoryIds = {
+        categoryId: properties.categoryId,
+        groupId: properties.categoryGroupId,
+        subgroupId: properties.categorySubgroupId,
+      };
+      if (!isInFacilityCategories(categoryIds, filters)) return 0;
       return 1;
     },
     filterRange: [1, 1],
@@ -149,7 +149,9 @@ export function useFacilitiesLayer({
         facilityTypes,
         facilityOversightAgency,
         facilityJurisdictions,
-        facilitySubgroupIds,
+        filters.facilityCategoryIds,
+        filters.facilityGroupIds,
+        filters.facilitySubgroupIds,
       ],
     },
     extensions: [

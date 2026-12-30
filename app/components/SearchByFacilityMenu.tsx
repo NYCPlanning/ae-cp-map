@@ -14,7 +14,7 @@ import {
   FacilityTypeCheckbox,
   FacilityCategoryCheckboxMenu,
 } from "./CheckboxControl";
-import { useStore } from "~/store";
+import { hasNoFacilityCategories } from "~/utils/facility-categories";
 import { Agency } from "~/gen";
 
 export interface SearchByFacilityMenuProps {
@@ -33,18 +33,19 @@ export const SearchByFacilityMenu = ({
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
 
+  const filters = useAppliedFilters();
   const { facilityTypes, facilityOversightAgency, facilityJurisdictions } =
-    useAppliedFilters();
-  const { facilitySubgroupCheckboxes } = useStore((state) => state);
+    filters;
+  const hasCategoryFilter =
+    filters.facilityCategoryIds !== null ||
+    filters.facilityGroupIds !== null ||
+    filters.facilitySubgroupIds !== null;
 
   const appliedFilters: number[] = [
     facilityTypes?.length ?? 0,
     facilityOversightAgency !== null ? 1 : 0,
     facilityJurisdictions?.length ?? 0,
-    facilitySubgroupCheckboxes.some((c) => c.checked) &&
-    facilitySubgroupCheckboxes.some((c) => !c.checked)
-      ? 1
-      : 0,
+    hasCategoryFilter && !hasNoFacilityCategories(filters) ? 1 : 0,
   ];
   const appliedFilterCount = appliedFilters.reduce(
     (acc, curr) => acc + curr,
