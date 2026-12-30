@@ -1,5 +1,5 @@
 import { FilterCheckbox } from ".";
-import type { FacilityGroupCheckboxProps } from "~/store/facility-category";
+import type { FacilityCategoryGroup } from "~/gen";
 import {
   Accordion,
   AccordionButton,
@@ -14,27 +14,27 @@ import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import { useStore } from "~/store";
 import { FacilitySubgroupCheckbox } from "./FacilitySubgroupCheckbox";
 
-export interface FacilityGroupCheckboxComponentProps {
-  facilityGroupCheckbox: FacilityGroupCheckboxProps;
+export interface FacilityGroupCheckboxProps {
+  group: FacilityCategoryGroup;
   bgColor: string | undefined;
 }
 
 export function FacilityGroupCheckbox({
-  facilityGroupCheckbox,
+  group,
   bgColor,
-}: FacilityGroupCheckboxComponentProps) {
+}: FacilityGroupCheckboxProps) {
   const { facilitySubgroupCheckboxes, updateFacilityGroupCheckboxById } =
     useStore((state) => state);
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
   const isGroupChecked = facilitySubgroupCheckboxes.some(
-    (c) => c.checked && c.facilityGroupId === facilityGroupCheckbox.id,
+    (c) => c.checked && c.facilityGroupId === group.id,
   );
   const isGroupIndeterminate =
     isGroupChecked &&
     facilitySubgroupCheckboxes.some(
-      (c) => !c.checked && c.facilityGroupId === facilityGroupCheckbox.id,
+      (c) => !c.checked && c.facilityGroupId === group.id,
     );
 
   return (
@@ -52,25 +52,22 @@ export function FacilityGroupCheckbox({
               color={"gray.600"}
             >
               <FilterCheckbox
-                key={`facility-category-${facilityGroupCheckbox.id}`}
-                checkboxValue={facilityGroupCheckbox.id}
-                checkboxLabel={facilityGroupCheckbox.name}
+                key={`facility-category-${group.id}`}
+                checkboxValue={group.id}
+                checkboxLabel={group.name}
                 isChecked={isGroupChecked}
                 isIndeterminate={isGroupIndeterminate}
                 onCheckedChange={() => {
                   updateFacilityGroupCheckboxById({
-                    checkboxId: facilityGroupCheckbox.id,
+                    checkboxId: group.id,
                     dismissWelcomeAndUpdateSearchParams,
                   });
                 }}
                 fontSize={"xs"}
               />
               <HStack gap={1}>
-                {facilityGroupCheckbox.description !== null && (
-                  <Tooltip
-                    label={facilityGroupCheckbox.description}
-                    maxW={"240px"}
-                  >
+                {group.description !== null && (
+                  <Tooltip label={group.description} maxW={"240px"}>
                     <InfoIcon />
                   </Tooltip>
                 )}
@@ -79,7 +76,7 @@ export function FacilityGroupCheckbox({
             </AccordionButton>
             <AccordionPanel padding={0} flexDirection={"column"}>
               {facilitySubgroupCheckboxes
-                .filter((cb) => cb.facilityGroupId === facilityGroupCheckbox.id)
+                .filter((cb) => cb.facilityGroupId === group.id)
                 .map((facilitySubgroupCheckbox) => (
                   <FacilitySubgroupCheckbox
                     key={`subgroup-${facilitySubgroupCheckbox.id}`}

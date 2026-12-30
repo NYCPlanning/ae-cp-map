@@ -23,11 +23,8 @@ export interface FacilityCategoryCheckboxProps {
 export function FacilityCategoryCheckbox({
   category,
 }: FacilityCategoryCheckboxProps) {
-  const {
-    facilityGroupCheckboxes,
-    facilitySubgroupCheckboxes,
-    updateFacilityCategoryCheckboxById,
-  } = useStore((state) => state);
+  const { facilitySubgroupCheckboxes, updateFacilityCategoryCheckboxById } =
+    useStore((state) => state);
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
@@ -92,15 +89,13 @@ export function FacilityCategoryCheckbox({
               </HStack>
             </AccordionButton>
             <AccordionPanel padding={0} flexDirection={"column"}>
-              {facilityGroupCheckboxes
-                .filter((cb) => cb.facilityCategoryId === category.id)
-                .map((facilityGroupCheckbox) => (
-                  <FacilityGroupCheckbox
-                    key={`group-${facilityGroupCheckbox.id}`}
-                    facilityGroupCheckbox={facilityGroupCheckbox}
-                    bgColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
-                  />
-                ))}
+              {category.groups.map((group) => (
+                <FacilityGroupCheckbox
+                  key={`group-${group.id}`}
+                  group={group}
+                  bgColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
+                />
+              ))}
             </AccordionPanel>
           </>
         )}
