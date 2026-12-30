@@ -75,15 +75,13 @@ export function FacilityGroupCheckbox({
               </HStack>
             </AccordionButton>
             <AccordionPanel padding={0} flexDirection={"column"}>
-              {facilitySubgroupCheckboxes
-                .filter((cb) => cb.facilityGroupId === group.id)
-                .map((facilitySubgroupCheckbox) => (
-                  <FacilitySubgroupCheckbox
-                    key={`subgroup-${facilitySubgroupCheckbox.id}`}
-                    facilitySubgroupCheckbox={facilitySubgroupCheckbox}
-                    bgColor={bgColor}
-                  />
-                ))}
+              {group.subgroups.map((subgroup) => (
+                <FacilitySubgroupCheckbox
+                  key={`subgroup-${subgroup.id}`}
+                  subgroup={subgroup}
+                  bgColor={bgColor}
+                />
+              ))}
             </AccordionPanel>
           </>
         )}
