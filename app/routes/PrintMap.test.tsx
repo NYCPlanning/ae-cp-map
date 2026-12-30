@@ -69,6 +69,21 @@ const renderPrintMap = async ({
 };
 
 describe("PrintMap", () => {
+  beforeEach(() => {
+    // jsdom has no layout, so it has no ResizeObserver either
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders the print page", async () => {
     await renderPrintMap();
 
