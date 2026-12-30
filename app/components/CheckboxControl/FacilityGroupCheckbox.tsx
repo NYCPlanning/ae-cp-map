@@ -11,8 +11,6 @@ import {
   InfoIcon,
   Tooltip,
 } from "@nycplanning/streetscape";
-import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
-import { useStore } from "~/store";
 import { FacilitySubgroupCheckbox } from "./FacilitySubgroupCheckbox";
 
 export interface FacilityGroupCheckboxProps extends FacilityCategorySelection {
@@ -23,12 +21,9 @@ export interface FacilityGroupCheckboxProps extends FacilityCategorySelection {
 export function FacilityGroupCheckbox({
   group,
   selectedSubgroupIds,
+  onSelectionChange,
   bgColor,
 }: FacilityGroupCheckboxProps) {
-  const { updateFacilityGroupCheckboxById } = useStore((state) => state);
-
-  const dismissWelcomeAndUpdateSearchParams =
-    useDismissWelcomeAndUpdateSearchParams();
   const subgroupIds = group.subgroups.map(({ id }) => id);
   const isGroupChecked = subgroupIds.some((id) =>
     selectedSubgroupIds.includes(id),
@@ -58,10 +53,7 @@ export function FacilityGroupCheckbox({
                 isChecked={isGroupChecked}
                 isIndeterminate={isGroupIndeterminate}
                 onCheckedChange={() => {
-                  updateFacilityGroupCheckboxById({
-                    checkboxId: group.id,
-                    dismissWelcomeAndUpdateSearchParams,
-                  });
+                  onSelectionChange(subgroupIds, !isGroupChecked);
                 }}
                 fontSize={"xs"}
               />
@@ -80,6 +72,7 @@ export function FacilityGroupCheckbox({
                   key={`subgroup-${subgroup.id}`}
                   subgroup={subgroup}
                   selectedSubgroupIds={selectedSubgroupIds}
+                  onSelectionChange={onSelectionChange}
                   bgColor={bgColor}
                 />
               ))}

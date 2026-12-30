@@ -10,10 +10,10 @@ import {
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import type { FacilityCategory } from "~/gen";
-import { useStore } from "~/store";
 import { useAppliedFilters } from "~/utils/applied-filters";
 import {
   getCategorySubgroupIds,
+  getFacilityCategoryFilters,
   getSelectedSubgroupIds,
 } from "~/utils/facility-categories";
 
@@ -24,10 +24,6 @@ export interface FacilityCategoryCheckboxMenuProps {
 export function FacilityCategoryCheckboxMenu({
   facilityCategoriesList,
 }: FacilityCategoryCheckboxMenuProps) {
-  const { updateAllFacilityCategoryCheckboxesByValue } = useStore(
-    (state) => state,
-  );
-
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
   const allSubgroupIds = facilityCategoriesList.flatMap(getCategorySubgroupIds);
@@ -38,6 +34,19 @@ export function FacilityCategoryCheckboxMenu({
   const isSelectAllChecked = selectedSubgroupIds.length > 0;
   const isSelectAllIndeterminate =
     isSelectAllChecked && selectedSubgroupIds.length < allSubgroupIds.length;
+
+  const updateSelection = (subgroupIds: number[], isSelected: boolean) => {
+    const otherIds = selectedSubgroupIds.filter(
+      (id) => !subgroupIds.includes(id),
+    );
+    dismissWelcomeAndUpdateSearchParams(
+      "/facilities",
+      getFacilityCategoryFilters(
+        facilityCategoriesList,
+        isSelected ? [...otherIds, ...subgroupIds] : otherIds,
+      ),
+    );
+  };
 
   return (
     <FormControl
@@ -73,15 +82,7 @@ export function FacilityCategoryCheckboxMenu({
                   isChecked={isSelectAllChecked}
                   isIndeterminate={isSelectAllIndeterminate}
                   onCheckedChange={() => {
-                    updateAllFacilityCategoryCheckboxesByValue(
-                      !isSelectAllChecked,
-                    );
-                    dismissWelcomeAndUpdateSearchParams("/facilities", {
-                      // Unselect everything if anything is selected, or else select everything
-                      facilityCategoryIds: isSelectAllChecked ? [] : null,
-                      facilityGroupIds: null,
-                      facilitySubgroupIds: null,
-                    });
+                    updateSelection(allSubgroupIds, !isSelectAllChecked);
                   }}
                 />
                 <AccordionIcon />
@@ -97,6 +98,7 @@ export function FacilityCategoryCheckboxMenu({
                     key={`category-${category.id}`}
                     category={category}
                     selectedSubgroupIds={selectedSubgroupIds}
+                    onSelectionChange={updateSelection}
                   />
                 ))}
               </AccordionPanel>

@@ -12,14 +12,13 @@ import {
   InfoIcon,
   Tooltip,
 } from "@nycplanning/streetscape";
-import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
-import { useStore } from "~/store";
 import { FacilityGroupCheckbox } from "./FacilityGroupCheckbox";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
 
-/** What is checked. The same for every level of the menu. */
+/** What is checked, and how to change it. The same for every level of the menu. */
 export interface FacilityCategorySelection {
   selectedSubgroupIds: number[];
+  onSelectionChange: (subgroupIds: number[], isSelected: boolean) => void;
 }
 
 export interface FacilityCategoryCheckboxProps
@@ -30,11 +29,8 @@ export interface FacilityCategoryCheckboxProps
 export function FacilityCategoryCheckbox({
   category,
   selectedSubgroupIds,
+  onSelectionChange,
 }: FacilityCategoryCheckboxProps) {
-  const { updateFacilityCategoryCheckboxById } = useStore((state) => state);
-
-  const dismissWelcomeAndUpdateSearchParams =
-    useDismissWelcomeAndUpdateSearchParams();
   const subgroupIds = getCategorySubgroupIds(category);
   const isCategoryChecked = subgroupIds.some((id) =>
     selectedSubgroupIds.includes(id),
@@ -71,10 +67,7 @@ export function FacilityCategoryCheckbox({
                 isChecked={isCategoryChecked}
                 isIndeterminate={isCategoryIndeterminate}
                 onCheckedChange={() => {
-                  updateFacilityCategoryCheckboxById({
-                    checkboxId: category.id,
-                    dismissWelcomeAndUpdateSearchParams,
-                  });
+                  onSelectionChange(subgroupIds, !isCategoryChecked);
                 }}
               />
               <HStack gap={1}>
@@ -100,6 +93,7 @@ export function FacilityCategoryCheckbox({
                   key={`group-${group.id}`}
                   group={group}
                   selectedSubgroupIds={selectedSubgroupIds}
+                  onSelectionChange={onSelectionChange}
                   bgColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
                 />
               ))}
