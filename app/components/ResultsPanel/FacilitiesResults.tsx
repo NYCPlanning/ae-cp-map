@@ -14,11 +14,9 @@ import { FacilityListItemSkeleton } from "~/components/Skeletons/FacilityListIte
 import { NoResultsWarning } from "~/components/NoResultsWarning";
 import type { Agency, FacilityPage } from "~/gen";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
-import { env } from "~/utils/env";
+import { isFeatureEnabled } from "~/utils/feature-flags";
 import { analytics } from "~/utils/analytics";
 import { ResultsListItem } from "./ResultsListItem";
-
-const { stateOfGoodRepair } = env;
 
 type FacilitiesResultsProps = {
   agencies: Agency[];
@@ -93,7 +91,7 @@ export function FacilitiesResults({
                   </Text>
                 </CardBody>
               </Flex>
-              {stateOfGoodRepair === "ON" && facility.hasFcsData ? (
+              {isFeatureEnabled("stateOfGoodRepair") && facility.hasFcsData ? (
                 <Tooltip
                   offset={[-40, 10]}
                   hasArrow
