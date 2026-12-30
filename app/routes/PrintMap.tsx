@@ -19,6 +19,7 @@ export default function PrintMap() {
   const [printViewState, setPrintViewState] = useState(() =>
     getPrintViewState({
       mainMapViewState: hasMapPosition ? viewState : null,
+      selectedBounds: null,
     }),
   );
 
