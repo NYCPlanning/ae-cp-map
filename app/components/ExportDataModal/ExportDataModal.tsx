@@ -187,7 +187,6 @@ export function ExportDataModal() {
     clearCapitalProjectFilters,
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
-    cbbrAgencyCategoryResponseCheckboxes,
     facilityCategoryCheckboxes,
     facilityJurisdictionCheckboxes,
     facilityTypeCheckboxes,
@@ -330,7 +329,8 @@ export function ExportDataModal() {
   const zeroTotalRecords =
     totalRecords[dataSetForExport] === 0 ||
     (dataSetForExport === "community-board-budget-requests" &&
-      !cbbrAgencyCategoryResponseCheckboxes.some((box) => box.checked)) ||
+      // Every response was unselected
+      cbbrAgencyCategoryResponseIds === "") ||
     (dataSetForExport === "facilities" &&
       (!facilityCategoryCheckboxes.some((box) => box.checked) ||
         !facilityJurisdictionCheckboxes.some((box) => box.checked) ||
