@@ -15,8 +15,13 @@ import { CommunityDistrictProperties } from "./useCommunityDistrictsLayer.client
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import { GeoJsonLayer } from "@deck.gl/layers";
 import { circle } from "@turf/circle";
+import { TileMaskPolygonLayer } from "./tile-mask-polygon-layer";
 
 const { zoningApiUrl } = env;
+
+const TILE_MASK_SUB_LAYER_PROPS = {
+  "polygons-fill": { type: TileMaskPolygonLayer },
+};
 
 export function useBoundaryMVTMask({
   addressSearchSliderValue,
@@ -97,6 +102,7 @@ export function useBoundaryMVTMask({
           }),
         ],
         operation: "mask",
+        _subLayerProps: TILE_MASK_SUB_LAYER_PROPS,
       });
     case "borough":
       return new MVTLayer<unknown, DataFilterExtensionProps>({
@@ -111,6 +117,7 @@ export function useBoundaryMVTMask({
           }),
         ],
         operation: "mask",
+        _subLayerProps: TILE_MASK_SUB_LAYER_PROPS,
       });
     case "ccd":
       return new MVTLayer<unknown, DataFilterExtensionProps>({
@@ -126,6 +133,7 @@ export function useBoundaryMVTMask({
           }),
         ],
         operation: "mask",
+        _subLayerProps: TILE_MASK_SUB_LAYER_PROPS,
       });
     default:
       return;
