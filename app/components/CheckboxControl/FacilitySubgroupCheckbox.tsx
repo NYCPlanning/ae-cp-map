@@ -1,29 +1,26 @@
 import { FilterCheckbox } from ".";
 import type { FacilityCategorySubgroup } from "~/gen";
+import type { FacilityCategorySelection } from "./FacilityCategoryCheckbox";
 import { HStack, InfoIcon, Tooltip } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import { useStore } from "~/store";
 
-export interface FacilitySubgroupCheckboxProps {
+export interface FacilitySubgroupCheckboxProps
+  extends FacilityCategorySelection {
   subgroup: FacilityCategorySubgroup;
   bgColor: string | undefined;
 }
 
 export function FacilitySubgroupCheckbox({
   subgroup,
+  selectedSubgroupIds,
   bgColor,
 }: FacilitySubgroupCheckboxProps) {
-  const { facilitySubgroupCheckboxes, updateFacilitySubgroupCheckboxById } =
-    useStore((state) => state);
+  const { updateFacilitySubgroupCheckboxById } = useStore((state) => state);
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const isSubgroupChecked = facilitySubgroupCheckboxes.some(
-    (c) => c.checked && c.id === subgroup.id,
-  );
-  const isSubgroupIndeterminate =
-    isSubgroupChecked &&
-    facilitySubgroupCheckboxes.some((c) => !c.checked && c.id === subgroup.id);
+  const isSubgroupChecked = selectedSubgroupIds.includes(subgroup.id);
 
   return (
     <HStack
@@ -40,7 +37,6 @@ export function FacilitySubgroupCheckbox({
         checkboxValue={subgroup.id}
         checkboxLabel={subgroup.name}
         isChecked={isSubgroupChecked}
-        isIndeterminate={isSubgroupIndeterminate}
         onCheckedChange={() => {
           updateFacilitySubgroupCheckboxById({
             checkboxId: subgroup.id,

@@ -79,6 +79,7 @@ export function FacilityGroupCheckbox({
                 <FacilitySubgroupCheckbox
                   key={`subgroup-${subgroup.id}`}
                   subgroup={subgroup}
+                  selectedSubgroupIds={selectedSubgroupIds}
                   bgColor={bgColor}
                 />
               ))}
