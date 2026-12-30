@@ -2,7 +2,10 @@ import { bbox } from "@turf/bbox";
 import { circle } from "@turf/circle";
 import type { Geometry } from "geojson";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
-import { findBoroughGeoJsonByBoroughId } from "~/gen";
+import {
+  findBoroughGeoJsonByBoroughId,
+  findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId,
+} from "~/gen";
 import { env } from "./env";
 
 /** [west, south, east, north] */
@@ -38,11 +41,25 @@ function getAddressBounds(searchParams: URLSearchParams): Bounds | null {
 
 function findBoundaryGeoJsons(searchParams: URLSearchParams) {
   const config = { baseURL: `${env.zoningApiUrl}/api` };
+  const boundaryId = searchParams.get("boundaryId");
+  const boroughId = searchParams.get("boroughId");
 
   switch (searchParams.get("boundaryType")) {
     case "borough":
       return splitIds(searchParams.get("boroughIds")).map((id) =>
         findBoroughGeoJsonByBoroughId(id, config),
+      );
+    case "cd":
+      return (
+        boundaryId === null || boroughId === null
+          ? splitIds(searchParams.get("communityDistrictIds"))
+          : [`${boroughId}${boundaryId}`]
+      ).map((id) =>
+        findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId(
+          id.slice(0, 1),
+          id.slice(1),
+          config,
+        ),
       );
     default:
       return [];
