@@ -187,9 +187,6 @@ export function ExportDataModal() {
     clearCapitalProjectFilters,
     clearCommunityBoardBudgetRequestFilters,
     clearFacilityFilters,
-    facilityCategoryCheckboxes,
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
   } = useStore((state) => state);
   const [isOpen, setIsOpen] = useState(false);
   const onOpen = () => setIsOpen(true);
@@ -326,15 +323,15 @@ export function ExportDataModal() {
       facilitySubgroupIds,
     });
 
+  // An empty string means that the user unselected every option
   const zeroTotalRecords =
     totalRecords[dataSetForExport] === 0 ||
     (dataSetForExport === "community-board-budget-requests" &&
-      // Every response was unselected
       cbbrAgencyCategoryResponseIds === "") ||
     (dataSetForExport === "facilities" &&
-      (!facilityCategoryCheckboxes.some((box) => box.checked) ||
-        !facilityJurisdictionCheckboxes.some((box) => box.checked) ||
-        !facilityTypeCheckboxes.some((box) => box.checked)));
+      (facilityCategoryIds === "" ||
+        facilityJurisdictions === "" ||
+        facilityOperatorTypes === ""));
 
   return (
     <>

@@ -4,10 +4,9 @@ import {
   findCapitalProjects,
   findCommunityBoardBudgetRequests,
   findFacilities,
-  FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey,
-  FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey,
 } from "~/gen";
 import { env } from "~/utils/env";
+import type { FacilityJurisdiction, FacilityType } from "~/utils/types";
 import { splitSearchParam } from "~/utils/utils";
 const { zoningApiUrl } = env;
 
@@ -443,25 +442,16 @@ export const createExportDataModalStore: StateCreator<ExportDataModalStore> = (
     const facilitiesPromise = findFacilities(
       {
         facilityJurisdictions:
-          facilityJurisdictions === null
-            ? undefined
-            : (facilityJurisdictions.split(
-                ",",
-              ) as FindFacilitiesQueryParamsFacilityJurisdictionsEnumKey[]),
+          splitSearchParam<FacilityJurisdiction>(facilityJurisdictions) ??
+          undefined,
         facilityOperatorTypes:
-          facilityOperatorTypes === null
-            ? undefined
-            : (facilityOperatorTypes.split(
-                ",",
-              ) as FindFacilitiesQueryParamsFacilityOperatorTypesEnumKey[]),
+          splitSearchParam<FacilityType>(facilityOperatorTypes) ?? undefined,
         facilityOversightAgency:
           facilityOversightAgency === null
             ? undefined
             : facilityOversightAgency,
         facilityCategoryIds:
-          facilityCategoryIds === null
-            ? undefined
-            : facilityCategoryIds.split(",").map((item) => parseInt(item)),
+          splitSearchParam(facilityCategoryIds, parseInt) ?? undefined,
         facilityGroupIds:
           facilityGroupIds === null
             ? undefined
