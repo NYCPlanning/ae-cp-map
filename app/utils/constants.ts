@@ -1,4 +1,5 @@
 import type {
+  FacilityJurisdiction,
   FacilityType,
   HousingLayerQueryParams,
   SupportingLayerSliceProps,
@@ -20,6 +21,14 @@ export const DEFAULT_HOUSING_RANGE: HousingLayerQueryParams["housingRange"] =
 export const FACILITY_TYPES: FacilityType[] = [
   "Public",
   "Non-public",
+  "Not specified",
+];
+
+export const FACILITY_JURISDICTIONS: FacilityJurisdiction[] = [
+  "City",
+  "State",
+  "Federal",
+  "County",
   "Not specified",
 ];
 

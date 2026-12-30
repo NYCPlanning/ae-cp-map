@@ -6,7 +6,6 @@ import {
   Text,
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
-import { FacilityJurisdiction, FacilityJurisdictions } from "../utils/types";
 import { useAppliedFilters } from "../utils/applied-filters";
 import { ClearFilterBtn } from "./ClearFilter";
 import { OversightAgencyDropdown } from "./DropdownControl";
@@ -34,22 +33,14 @@ export const SearchByFacilityMenu = ({
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
 
-  const { facilityTypes, facilityOversightAgency } = useAppliedFilters();
-
-  const facilityJurisdictionIds = useStore(
-    (state) => state.facilityJurisdictionCheckboxes,
-  )
-    .filter((fj) => fj.checked === true)
-    .map((fj) => fj.name);
-  const { updateFacilityJurisdictionCheckboxById, facilitySubgroupCheckboxes } =
-    useStore((state) => state);
+  const { facilityTypes, facilityOversightAgency, facilityJurisdictions } =
+    useAppliedFilters();
+  const { facilitySubgroupCheckboxes } = useStore((state) => state);
 
   const appliedFilters: number[] = [
     facilityTypes?.length ?? 0,
     facilityOversightAgency !== null ? 1 : 0,
-    facilityJurisdictionIds !== null && facilityJurisdictionIds.length < 5
-      ? facilityJurisdictionIds.length
-      : 0,
+    facilityJurisdictions?.length ?? 0,
     facilitySubgroupCheckboxes.some((c) => c.checked) &&
     facilitySubgroupCheckboxes.some((c) => !c.checked)
       ? 1
@@ -104,23 +95,10 @@ export const SearchByFacilityMenu = ({
           ariaLabel="Reset all Facilities filters"
         />
         <FacilityJurisdictionCheckbox
-          onCheckedChange={(value: FacilityJurisdiction | null) => {
-            if (value === null)
-              throw new Error("Unexpected null for facility type id");
-            let nextValue: FacilityJurisdictions;
-            if (facilityJurisdictionIds === null) {
-              nextValue = [value];
-            } else if (facilityJurisdictionIds.includes(value)) {
-              nextValue = facilityJurisdictionIds.filter(
-                (item) => item !== value,
-              );
-            } else {
-              nextValue = facilityJurisdictionIds.concat([value]);
-            }
-            updateFacilityJurisdictionCheckboxById(value);
+          selected={facilityJurisdictions}
+          onSelectedChange={(selected) => {
             dismissWelcomeAndUpdateSearchParams("/facilities", {
-              facilityJurisdictions:
-                nextValue === null || nextValue.length === 5 ? null : nextValue,
+              facilityJurisdictions: selected,
             });
           }}
         />
