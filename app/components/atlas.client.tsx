@@ -1,5 +1,5 @@
 import { DeckGL } from "@deck.gl/react";
-import { Map } from "react-map-gl/maplibre";
+import { AttributionControl, Map } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@deck.gl/widgets/stylesheet.css";
 import {
@@ -262,7 +262,13 @@ export function Atlas({
         return null;
       }}
     >
-      <Map mapStyle={`${basemapUrl}/styles/positron/style.json`}></Map>
+      <Map
+        mapStyle={`${basemapUrl}/styles/positron/style.json`}
+        attributionControl={interactive}
+      >
+        {/* Nobody can expand a collapsed attribution on a static map */}
+        {!interactive && <AttributionControl compact={false} />}
+      </Map>
     </DeckGL>
   );
 }
