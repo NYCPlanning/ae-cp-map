@@ -6,12 +6,7 @@ import {
   Text,
 } from "@nycplanning/streetscape";
 import { useDismissWelcomeAndUpdateSearchParams } from "../utils/utils";
-import {
-  FacilityJurisdiction,
-  FacilityJurisdictions,
-  FacilityType,
-  FacilityTypes,
-} from "../utils/types";
+import { FacilityJurisdiction, FacilityJurisdictions } from "../utils/types";
 import { useAppliedFilters } from "../utils/applied-filters";
 import { ClearFilterBtn } from "./ClearFilter";
 import { OversightAgencyDropdown } from "./DropdownControl";
@@ -39,26 +34,18 @@ export const SearchByFacilityMenu = ({
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
 
-  const { facilityOversightAgency } = useAppliedFilters();
+  const { facilityTypes, facilityOversightAgency } = useAppliedFilters();
 
-  const facilityTypeIds = useStore((state) => state.facilityTypeCheckboxes)
-    .filter((ft) => ft.checked === true)
-    .map((ft) => ft.name);
   const facilityJurisdictionIds = useStore(
     (state) => state.facilityJurisdictionCheckboxes,
   )
     .filter((fj) => fj.checked === true)
     .map((fj) => fj.name);
-  const {
-    updateFacilityTypeCheckboxById,
-    updateFacilityJurisdictionCheckboxById,
-    facilitySubgroupCheckboxes,
-  } = useStore((state) => state);
+  const { updateFacilityJurisdictionCheckboxById, facilitySubgroupCheckboxes } =
+    useStore((state) => state);
 
   const appliedFilters: number[] = [
-    facilityTypeIds !== null && facilityTypeIds.length < 3
-      ? facilityTypeIds.length
-      : 0,
+    facilityTypes?.length ?? 0,
     facilityOversightAgency !== null ? 1 : 0,
     facilityJurisdictionIds !== null && facilityJurisdictionIds.length < 5
       ? facilityJurisdictionIds.length
@@ -139,21 +126,10 @@ export const SearchByFacilityMenu = ({
           }}
         />
         <FacilityTypeCheckbox
-          onCheckedChange={(value: FacilityType | null) => {
-            if (value === null)
-              throw new Error("Unexpected null for facility type id");
-            let nextValue: FacilityTypes;
-            if (facilityTypeIds === null) {
-              nextValue = [value];
-            } else if (facilityTypeIds.includes(value)) {
-              nextValue = facilityTypeIds.filter((item) => item !== value);
-            } else {
-              nextValue = facilityTypeIds.concat([value]);
-            }
-            updateFacilityTypeCheckboxById(value);
+          selected={facilityTypes}
+          onSelectedChange={(selected) => {
             dismissWelcomeAndUpdateSearchParams("/facilities", {
-              facilityTypes:
-                nextValue === null || nextValue.length === 3 ? null : nextValue,
+              facilityTypes: selected,
             });
           }}
         />

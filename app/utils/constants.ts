@@ -1,4 +1,5 @@
 import type {
+  FacilityType,
   HousingLayerQueryParams,
   SupportingLayerSliceProps,
 } from "./types";
@@ -15,6 +16,12 @@ export const HOUSING_RANGE_OPTIONS: HousingLayerQueryParams["housingRange"][] =
   ["past", "current", "projected"];
 export const DEFAULT_HOUSING_RANGE: HousingLayerQueryParams["housingRange"] =
   "projected";
+
+export const FACILITY_TYPES: FacilityType[] = [
+  "Public",
+  "Non-public",
+  "Not specified",
+];
 
 export const FACILITY_CATEGORY_ID_COLORS = new Map<number, string>([
   [1, "#F0CB32"],
