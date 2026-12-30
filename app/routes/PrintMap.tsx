@@ -49,7 +49,7 @@ export default function PrintMap() {
       >
         <Flex width="fit-content" minWidth="100%" padding={6}>
           <Flex margin="auto">
-            <PrintPreview>
+            <PrintPreview viewState={printViewState}>
               <Atlas
                 interactive={false}
                 viewState={printViewState}

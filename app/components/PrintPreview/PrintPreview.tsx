@@ -1,3 +1,4 @@
+import type { MapViewState } from "@deck.gl/core";
 import { Box, Flex } from "@nycplanning/streetscape";
 import type { ReactNode } from "react";
 import {
@@ -6,11 +7,14 @@ import {
   PAPER_SIDEBAR_WIDTH,
   PAPER_WIDTH,
 } from "~/utils/print-map";
+import { NorthArrow } from "./NorthArrow";
 
 export function PrintPreview({
+  viewState,
   sidebar,
   children,
 }: {
+  viewState: MapViewState;
   /** Content for the paper's sidebar, such as the title and legend */
   sidebar?: ReactNode;
   /** The map */
@@ -45,6 +49,9 @@ export function PrintPreview({
         className={"printMap"}
       >
         {children}
+        <Box position="absolute" top={3} right={3}>
+          <NorthArrow bearing={viewState.bearing} />
+        </Box>
       </Box>
     </Flex>
   );
