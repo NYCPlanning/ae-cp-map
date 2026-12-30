@@ -9,9 +9,12 @@ import {
 
 export function PrintPreview({
   sidebar,
+  children,
 }: {
   /** Content for the paper's sidebar, such as the title and legend */
   sidebar?: ReactNode;
+  /** The map */
+  children: ReactNode;
 }) {
   return (
     <Flex
@@ -40,7 +43,9 @@ export function PrintPreview({
         position="relative"
         overflow="hidden"
         className={"printMap"}
-      ></Box>
+      >
+        {children}
+      </Box>
     </Flex>
   );
 }
