@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-test("Capital Planning Data Panel shows by default on desktop", async ({
-  page,
-}) => {
-  await page.goto("http://localhost:5173/");
+test("renders the main page", async ({ page }) => {
+  await page.goto("/");
 
-  await expect(page.getByLabel("Capital Planning Data")).toBeVisible();
+  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Capital Planning Data" }),
+  ).toBeVisible();
 });

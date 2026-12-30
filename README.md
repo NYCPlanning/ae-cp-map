@@ -46,12 +46,9 @@ When the OpenAPI spec file for Zoning API changes, we will need to regenerate th
 Unless you think the contents of the Zoning API OpenAPI spec file have changed since the last time the client code was generated, you can safely skip this step.
 
 
-## E2E Testing
-This application is currently configured to use Playwright for end to end testing. 
-
-Tests should be kept in the `./tests` folder and can be run with the `npm run test` command.
-
-The `playwright.config` is used to configure tests and can be used to select which browsers we run our tests on, including mobile.
+## Tests
+* `npm test` runs the [Vitest](https://vitest.dev/) unit tests. They need the variables in your `.env` file to be set
+* `npm run test:e2e` builds the app and uses [Playwright](https://playwright.dev/) to check that the main page renders. It runs against the staging Zoning API, so it needs no `.env` file. Set `E2E_ZONING_API_URL` to use another API, such as a local one. Run `npx playwright install chromium` once first
 
 ## Deploying to QA environment
 This repo has a [Github Action workflow](.github/workflows/qa.yml) that allows DCP engineers to deploy feature branches to a QA environment hosted at https://qa-capitalplanning.nycplanningdigital.com/. This can be helpful for getting feedback from QA and Design staff on branches _before_ they are merged into `main`. Because this environment is shared by the team, it is recommended that you confirm with other engineers that they are not using it before deploying.
