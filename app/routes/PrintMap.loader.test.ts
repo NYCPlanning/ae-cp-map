@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { LoaderFunctionArgs, redirect } from "react-router";
 import { loader } from "./PrintMap.loader";
 import { withFeature } from "~/test-utils/feature-flags";
 
@@ -15,6 +15,12 @@ vi.mock("~/gen", () => ({
   findCapitalProjectManagingAgencies: async () => ({ managingAgencies }),
 }));
 
+const args = {
+  request: new Request("http://localhost/print?layers=capital-projects"),
+  params: {},
+  context: {},
+} as LoaderFunctionArgs;
+
 describe("PrintMap loader", () => {
   afterEach(() => {
     vi.mocked(redirect).mockClear();
@@ -24,7 +30,7 @@ describe("PrintMap loader", () => {
     withFeature("printMapFeature", "OFF");
 
     it("redirects to /", async () => {
-      await expect(loader()).rejects.toBe(redirectResponse);
+      await expect(loader(args)).rejects.toBe(redirectResponse);
       expect(redirect).toHaveBeenCalledWith("/");
     });
   });
@@ -33,7 +39,10 @@ describe("PrintMap loader", () => {
     withFeature("printMapFeature", "ON");
 
     it("returns the data that the map layers need", async () => {
-      await expect(loader()).resolves.toEqual({ managingAgencies });
+      await expect(loader(args)).resolves.toEqual({
+        managingAgencies,
+        selectedBounds: null,
+      });
       expect(redirect).not.toHaveBeenCalled();
     });
   });

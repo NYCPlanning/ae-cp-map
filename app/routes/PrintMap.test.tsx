@@ -4,6 +4,7 @@ import { Outlet, createRoutesStub } from "react-router";
 import { INITIAL_VIEW_STATE } from "~/components/atlas.client";
 import type { Atlas } from "~/components/atlas.client";
 import type { RootContextType } from "~/root";
+import type { Bounds } from "~/utils/selected-geography";
 import PrintMap from "./PrintMap";
 
 type AtlasProps = Parameters<typeof Atlas>[0];
@@ -28,9 +29,11 @@ const mainMapViewState = {
 const renderPrintMap = async ({
   search = "",
   hasMapPosition = true,
+  selectedBounds = null,
 }: {
   search?: string;
   hasMapPosition?: boolean;
+  selectedBounds?: Bounds | null;
 } = {}) => {
   const setViewState = vi.fn();
   const context: RootContextType = {
@@ -50,7 +53,7 @@ const renderPrintMap = async ({
         {
           path: "print",
           Component: PrintMap,
-          loader: () => ({ managingAgencies: [] }),
+          loader: () => ({ managingAgencies: [], selectedBounds }),
         },
       ],
     },
@@ -91,7 +94,9 @@ describe("PrintMap", () => {
   });
 
   it("starts from the main map's position without changing it", async () => {
-    const { atlasProps, setViewState } = await renderPrintMap();
+    const { atlasProps, setViewState } = await renderPrintMap({
+      selectedBounds: [-74.02, 40.7, -73.97, 40.73],
+    });
 
     expect(atlasProps.viewState).toEqual(mainMapViewState);
     act(() => atlasProps.setViewState({ ...mainMapViewState, zoom: 15 }));
@@ -102,5 +107,15 @@ describe("PrintMap", () => {
     const { atlasProps } = await renderPrintMap({ hasMapPosition: false });
 
     expect(atlasProps.viewState).toEqual(INITIAL_VIEW_STATE);
+  });
+
+  it("fits the selected geography on a direct load", async () => {
+    const { atlasProps } = await renderPrintMap({
+      hasMapPosition: false,
+      selectedBounds: [-74.02, 40.7, -73.97, 40.73],
+    });
+
+    expect(atlasProps.viewState.longitude).toBeCloseTo(-73.995);
+    expect(atlasProps.viewState.zoom).toBeGreaterThan(INITIAL_VIEW_STATE.zoom);
   });
 });

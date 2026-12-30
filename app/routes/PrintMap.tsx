@@ -1,17 +1,19 @@
 import { Flex, Grid, GridItem, Heading } from "@nycplanning/streetscape";
 import { useState } from "react";
-import { useOutletContext, useSearchParams } from "react-router";
+import { useLoaderData, useOutletContext, useSearchParams } from "react-router";
 import { Atlas } from "~/components/atlas.client";
 import { PrintPreview } from "~/components/PrintPreview";
 import type { RootContextType } from "~/root";
 import { getPrintViewState } from "~/utils/print-map";
 import { getMapLayers } from "~/utils/utils";
+import type { loader } from "./PrintMap.loader";
 
 export { loader } from "./PrintMap.loader";
 
 export default function PrintMap() {
   const { viewState, hasMapPosition, clearCombobox, addressSearchSliderValue } =
     useOutletContext<RootContextType>();
+  const { selectedBounds } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const layers = getMapLayers(searchParams.get("layers"));
 
@@ -19,7 +21,7 @@ export default function PrintMap() {
   const [printViewState, setPrintViewState] = useState(() =>
     getPrintViewState({
       mainMapViewState: hasMapPosition ? viewState : null,
-      selectedBounds: null,
+      selectedBounds,
     }),
   );
 
