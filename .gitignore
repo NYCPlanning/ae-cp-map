@@ -5,6 +5,7 @@ node_modules
 /build
 /public/build
 .env
+.eslintcache
 /test-results/
 /playwright-report/
 /blob-report/

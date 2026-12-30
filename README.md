@@ -46,9 +46,15 @@ When the OpenAPI spec file for Zoning API changes, we will need to regenerate th
 Unless you think the contents of the Zoning API OpenAPI spec file have changed since the last time the client code was generated, you can safely skip this step.
 
 
-## Tests
-* `npm test` runs the [Vitest](https://vitest.dev/) unit tests. They need the variables in your `.env` file to be set
+## Tests and code quality checks
+Unit tests use [Vitest](https://vitest.dev/) and live next to the code they cover, in `*.test.ts` and `*.test.tsx` files.
+
+* `npm test` runs the unit tests. They need the variables listed in the test job of the [CI workflow](.github/workflows/ci.yml) to be set, for example in your `.env` file
 * `npm run test:e2e` builds the app and uses [Playwright](https://playwright.dev/) to check that the main page renders. It runs against the staging Zoning API, so it needs no `.env` file. Set `E2E_ZONING_API_URL` to use another API, such as a local one. Run `npx playwright install chromium` once first
+* `npm run lint` reports lint, accessibility, and formatting problems. `npm run lint:fix` fixes the ones it can
+* `npm run typecheck` checks types
+
+The [CI workflow](.github/workflows/ci.yml) runs all four on every pull request and on pushes to `main`.
 
 ## Deploying to QA environment
 This repo has a [Github Action workflow](.github/workflows/qa.yml) that allows DCP engineers to deploy feature branches to a QA environment hosted at https://qa-capitalplanning.nycplanningdigital.com/. This can be helpful for getting feedback from QA and Design staff on branches _before_ they are merged into `main`. Because this environment is shared by the team, it is recommended that you confirm with other engineers that they are not using it before deploying.
