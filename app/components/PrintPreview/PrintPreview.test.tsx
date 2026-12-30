@@ -4,7 +4,7 @@ import { PrintPreview } from ".";
 const viewState = { longitude: -74, latitude: 40.7, zoom: 10 };
 
 describe("PrintPreview", () => {
-  it("renders the map, the sidebar and a north arrow", () => {
+  it("renders the map, the sidebar, a scale bar and a north arrow", () => {
     render(
       <PrintPreview viewState={viewState} sidebar="Legend">
         The map
@@ -13,6 +13,9 @@ describe("PrintPreview", () => {
 
     expect(screen.getByText("The map")).toBeInTheDocument();
     expect(screen.getByText("Legend")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Scale bar: 5 mi" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("img", { name: "North arrow" }),
     ).toBeInTheDocument();

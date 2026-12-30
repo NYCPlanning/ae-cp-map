@@ -8,6 +8,7 @@ import {
   PAPER_WIDTH,
 } from "~/utils/print-map";
 import { NorthArrow } from "./NorthArrow";
+import { ScaleBar } from "./ScaleBar";
 
 export function PrintPreview({
   viewState,
@@ -51,6 +52,9 @@ export function PrintPreview({
         {children}
         <Box position="absolute" top={3} right={3}>
           <NorthArrow bearing={viewState.bearing} />
+        </Box>
+        <Box position="absolute" bottom={3} left={3}>
+          <ScaleBar viewState={viewState} />
         </Box>
       </Box>
     </Flex>
