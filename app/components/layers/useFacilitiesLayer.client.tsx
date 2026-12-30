@@ -76,19 +76,13 @@ export function useFacilitiesLayer({
       ? [undefined, undefined]
       : pin.split(",").map((d) => parseFloat(d));
 
-  const { facilityOversightAgency } = useAppliedFilters();
+  const { facilityTypes, facilityOversightAgency } = useAppliedFilters();
 
-  const {
-    facilityJurisdictionCheckboxes,
-    facilityTypeCheckboxes,
-    facilitySubgroupCheckboxes,
-  } = useStore((state) => state);
+  const { facilityJurisdictionCheckboxes, facilitySubgroupCheckboxes } =
+    useStore((state) => state);
   const facilityJurisdictionIds = facilityJurisdictionCheckboxes
     .filter((fj) => fj.checked === true)
     .map((fj) => fj.name);
-  const facilityTypeIds = facilityTypeCheckboxes
-    .filter((ft) => ft.checked === true)
-    .map((ft) => ft.name);
   const facilitySubgroupIds = facilitySubgroupCheckboxes
     .filter((fs) => fs.checked === true)
     .map((fs) => fs.id);
@@ -135,17 +129,9 @@ export function useFacilitiesLayer({
         properties.overseeingAgencyInitials !== facilityOversightAgency
       )
         return 0;
-      if (
-        properties.facilityOperatorType === undefined &&
-        !facilityTypeIds.includes("Not specified")
-      )
-        return 0;
-      if (
-        properties.facilityOperatorType !== undefined &&
-        !facilityTypeIds.includes(
-          properties.facilityOperatorType as FacilityType,
-        )
-      )
+      const facilityType = (properties.facilityOperatorType ??
+        "Not specified") as FacilityType;
+      if (facilityTypes !== null && !facilityTypes.includes(facilityType))
         return 0;
       if (
         properties.facilityJurisdiction === undefined &&
@@ -168,7 +154,7 @@ export function useFacilitiesLayer({
       getIcon: [facilityId, hoveredFacility],
       onHover: hoveredFacility,
       getFilterValue: [
-        facilityTypeIds,
+        facilityTypes,
         facilityOversightAgency,
         facilityJurisdictionIds,
         facilitySubgroupIds,
