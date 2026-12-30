@@ -99,6 +99,7 @@ export function FacilityCategoryCheckbox({
                 <FacilityGroupCheckbox
                   key={`group-${group.id}`}
                   group={group}
+                  selectedSubgroupIds={selectedSubgroupIds}
                   bgColor={FACILITY_CATEGORY_ID_COLORS.get(category.id)}
                 />
               ))}

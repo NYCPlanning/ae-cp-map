@@ -1,5 +1,6 @@
 import { FilterCheckbox } from ".";
 import type { FacilityCategoryGroup } from "~/gen";
+import type { FacilityCategorySelection } from "./FacilityCategoryCheckbox";
 import {
   Accordion,
   AccordionButton,
@@ -14,28 +15,27 @@ import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import { useStore } from "~/store";
 import { FacilitySubgroupCheckbox } from "./FacilitySubgroupCheckbox";
 
-export interface FacilityGroupCheckboxProps {
+export interface FacilityGroupCheckboxProps extends FacilityCategorySelection {
   group: FacilityCategoryGroup;
   bgColor: string | undefined;
 }
 
 export function FacilityGroupCheckbox({
   group,
+  selectedSubgroupIds,
   bgColor,
 }: FacilityGroupCheckboxProps) {
-  const { facilitySubgroupCheckboxes, updateFacilityGroupCheckboxById } =
-    useStore((state) => state);
+  const { updateFacilityGroupCheckboxById } = useStore((state) => state);
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const isGroupChecked = facilitySubgroupCheckboxes.some(
-    (c) => c.checked && c.facilityGroupId === group.id,
+  const subgroupIds = group.subgroups.map(({ id }) => id);
+  const isGroupChecked = subgroupIds.some((id) =>
+    selectedSubgroupIds.includes(id),
   );
   const isGroupIndeterminate =
     isGroupChecked &&
-    facilitySubgroupCheckboxes.some(
-      (c) => !c.checked && c.facilityGroupId === group.id,
-    );
+    subgroupIds.some((id) => !selectedSubgroupIds.includes(id));
 
   return (
     <Accordion allowToggle width={"100%"} fontSize="xs">
