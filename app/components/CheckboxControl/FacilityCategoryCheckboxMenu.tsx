@@ -11,6 +11,11 @@ import {
 import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import type { FacilityCategory } from "~/gen";
 import { useStore } from "~/store";
+import { useAppliedFilters } from "~/utils/applied-filters";
+import {
+  getCategorySubgroupIds,
+  getSelectedSubgroupIds,
+} from "~/utils/facility-categories";
 
 export interface FacilityCategoryCheckboxMenuProps {
   facilityCategoriesList: FacilityCategory[];
@@ -19,16 +24,20 @@ export interface FacilityCategoryCheckboxMenuProps {
 export function FacilityCategoryCheckboxMenu({
   facilityCategoriesList,
 }: FacilityCategoryCheckboxMenuProps) {
-  const {
-    facilitySubgroupCheckboxes,
-    updateAllFacilityCategoryCheckboxesByValue,
-  } = useStore((state) => state);
+  const { updateAllFacilityCategoryCheckboxesByValue } = useStore(
+    (state) => state,
+  );
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const isSelectAllChecked = facilitySubgroupCheckboxes.some((c) => c.checked);
+  const allSubgroupIds = facilityCategoriesList.flatMap(getCategorySubgroupIds);
+  const selectedSubgroupIds = getSelectedSubgroupIds(
+    facilityCategoriesList,
+    useAppliedFilters(),
+  );
+  const isSelectAllChecked = selectedSubgroupIds.length > 0;
   const isSelectAllIndeterminate =
-    isSelectAllChecked && facilitySubgroupCheckboxes.some((c) => !c.checked);
+    isSelectAllChecked && selectedSubgroupIds.length < allSubgroupIds.length;
 
   return (
     <FormControl
@@ -87,6 +96,7 @@ export function FacilityCategoryCheckboxMenu({
                   <FacilityCategoryCheckbox
                     key={`category-${category.id}`}
                     category={category}
+                    selectedSubgroupIds={selectedSubgroupIds}
                   />
                 ))}
               </AccordionPanel>

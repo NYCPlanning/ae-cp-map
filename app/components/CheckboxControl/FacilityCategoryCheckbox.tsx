@@ -1,5 +1,6 @@
 import { FilterCheckbox } from ".";
 import type { FacilityCategory } from "~/gen";
+import { getCategorySubgroupIds } from "~/utils/facility-categories";
 import {
   Accordion,
   AccordionButton,
@@ -16,26 +17,31 @@ import { useStore } from "~/store";
 import { FacilityGroupCheckbox } from "./FacilityGroupCheckbox";
 import { FACILITY_CATEGORY_ID_COLORS } from "~/utils/constants";
 
-export interface FacilityCategoryCheckboxProps {
+/** What is checked. The same for every level of the menu. */
+export interface FacilityCategorySelection {
+  selectedSubgroupIds: number[];
+}
+
+export interface FacilityCategoryCheckboxProps
+  extends FacilityCategorySelection {
   category: FacilityCategory;
 }
 
 export function FacilityCategoryCheckbox({
   category,
+  selectedSubgroupIds,
 }: FacilityCategoryCheckboxProps) {
-  const { facilitySubgroupCheckboxes, updateFacilityCategoryCheckboxById } =
-    useStore((state) => state);
+  const { updateFacilityCategoryCheckboxById } = useStore((state) => state);
 
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
-  const isCategoryChecked = facilitySubgroupCheckboxes.some(
-    (c) => c.checked && c.facilityCategoryId === category.id,
+  const subgroupIds = getCategorySubgroupIds(category);
+  const isCategoryChecked = subgroupIds.some((id) =>
+    selectedSubgroupIds.includes(id),
   );
   const isCategoryIndeterminate =
     isCategoryChecked &&
-    facilitySubgroupCheckboxes.some(
-      (c) => !c.checked && c.facilityCategoryId === category.id,
-    );
+    subgroupIds.some((id) => !selectedSubgroupIds.includes(id));
 
   return (
     <Accordion allowToggle width={"100%"} fontSize="xs" marginBottom={1}>
