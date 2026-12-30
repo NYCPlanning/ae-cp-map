@@ -22,7 +22,7 @@ import {
   useFacilitiesGeoJsonLayer,
   useHousingGrowthLayer,
 } from "./layers";
-import type { MapView, MapViewState, PickingInfo } from "@deck.gl/core";
+import type { Layer, MapView, MapViewState, PickingInfo } from "@deck.gl/core";
 import { FlyToInterpolator } from "@deck.gl/core";
 import { useStore } from "~/store";
 import { env } from "~/utils/env";
@@ -50,7 +50,7 @@ interface AtlasProps {
   setHoveredOverItem: (newHoveredOverItem: string | null) => void;
   clearCombobox: () => void;
   addressSearchSliderValue: number | undefined;
-  /** Set to false to turn off pan and zoom */
+  /** Set to false to turn off pan, zoom, hover and clicks */
   interactive?: boolean;
 }
 
@@ -130,7 +130,7 @@ export function Atlas({
   const [searchParams] = useSearchParams();
   const supportingLayers = searchParams.get("supportingLayers");
 
-  const LAYER_LIST = [
+  const LAYER_LIST: Array<Layer | null | undefined> = [
     boundaryMvtMask,
     ...(supportingLayers === null
       ? [
@@ -209,7 +209,11 @@ export function Atlas({
       style={{
         position: "relative",
       }}
-      layers={LAYER_LIST}
+      layers={
+        interactive
+          ? LAYER_LIST
+          : LAYER_LIST.map((layer) => layer?.clone({ pickable: false }))
+      }
       getCursor={({ isDragging, isHovering }) => {
         if (!interactive) return "default";
         if (isDragging) {
