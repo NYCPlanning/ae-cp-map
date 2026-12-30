@@ -4,6 +4,7 @@ import type { Geometry } from "geojson";
 import { ADDRESS_SEARCH_RADIUS } from "~/components/HeaderBar/AddressSearch";
 import {
   findBoroughGeoJsonByBoroughId,
+  findCityCouncilDistrictGeoJsonByCityCouncilDistrictId,
   findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId,
 } from "~/gen";
 import { env } from "./env";
@@ -48,6 +49,14 @@ function findBoundaryGeoJsons(searchParams: URLSearchParams) {
     case "borough":
       return splitIds(searchParams.get("boroughIds")).map((id) =>
         findBoroughGeoJsonByBoroughId(id, config),
+      );
+    case "ccd":
+      return (
+        boundaryId === null
+          ? splitIds(searchParams.get("cityCouncilDistrictIds"))
+          : [boundaryId]
+      ).map((id) =>
+        findCityCouncilDistrictGeoJsonByCityCouncilDistrictId(id, config),
       );
     case "cd":
       return (

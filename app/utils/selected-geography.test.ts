@@ -1,11 +1,13 @@
 import {
   findBoroughGeoJsonByBoroughId,
+  findCityCouncilDistrictGeoJsonByCityCouncilDistrictId,
   findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId,
 } from "~/gen";
 import { findSelectedGeographyBounds } from "./selected-geography";
 
 vi.mock("~/gen", () => ({
   findBoroughGeoJsonByBoroughId: vi.fn(),
+  findCityCouncilDistrictGeoJsonByCityCouncilDistrictId: vi.fn(),
   findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId: vi.fn(),
 }));
 
@@ -65,6 +67,20 @@ describe("findSelectedGeographyBounds", () => {
     expect(
       findCommunityDistrictGeoJsonByBoroughIdCommunityDistrictId,
     ).toHaveBeenCalledWith("3", "05", expect.anything());
+  });
+
+  it.each([
+    "boundaryType=ccd&cityCouncilDistrictIds=12",
+    "boundaryType=ccd&boundaryId=12",
+  ])("finds the city council district in %s", async (search) => {
+    vi.mocked(
+      findCityCouncilDistrictGeoJsonByCityCouncilDistrictId,
+    ).mockResolvedValue(createGeoJson(-74, 40));
+
+    await expect(find(search)).resolves.not.toBeNull();
+    expect(
+      findCityCouncilDistrictGeoJsonByCityCouncilDistrictId,
+    ).toHaveBeenCalledWith("12", expect.anything());
   });
 
   it("returns null when the boundary cannot be loaded", async () => {
