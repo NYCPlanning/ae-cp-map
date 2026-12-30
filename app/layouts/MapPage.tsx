@@ -596,19 +596,13 @@ export default function MapPage() {
                           fontSize={"sm"}
                           minH={"unset"}
                           onClick={() => {
-                            updateSearchParams({
-                              managingAgency: null,
-                              agencyBudget: null,
-                              commitmentsTotalMin: null,
-                              commitmentsTotalMax: null,
-                              cbbrPolicyAreaId: null,
-                              cbbrNeedGroupId: null,
-                              cbbrAgencyInitials: null,
-                              cbbrAgencyCategoryResponseIds: null,
-                              facilityTypes: null,
-                              facilityOversightAgency: null,
-                              facilityJurisdictions: null,
-                            });
+                            updateSearchParams(
+                              clearFilters([
+                                ...CAPITAL_PROJECT_FILTERS,
+                                ...CBBR_FILTERS,
+                                ...FACILITY_FILTERS,
+                              ]),
+                            );
                           }}
                         >
                           Clear All
