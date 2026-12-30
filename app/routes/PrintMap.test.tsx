@@ -91,7 +91,7 @@ describe("PrintMap", () => {
       screen.getByRole("heading", { level: 1, name: "Capital Planning Data" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Print preview", hidden: true }),
+      screen.getByRole("region", { name: "Print preview" }),
     ).toBeInTheDocument();
   });
 
