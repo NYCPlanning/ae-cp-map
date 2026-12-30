@@ -19,5 +19,8 @@ describe("PrintMap", () => {
         name: "Capital Planning Data",
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Print preview", hidden: true }),
+    ).toBeInTheDocument();
   });
 });
