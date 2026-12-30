@@ -1,0 +1,7 @@
+const CSS_PIXELS_PER_INCH = 96;
+
+// Letter Landscape
+export const PAPER_WIDTH = 11 * CSS_PIXELS_PER_INCH;
+export const PAPER_HEIGHT = 8.5 * CSS_PIXELS_PER_INCH;
+export const PAPER_MARGIN = 0.3 * CSS_PIXELS_PER_INCH;
+export const PAPER_SIDEBAR_WIDTH = 2.5 * CSS_PIXELS_PER_INCH;
