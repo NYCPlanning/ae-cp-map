@@ -12,13 +12,8 @@ import {
   MaskExtensionProps,
 } from "@deck.gl/extensions";
 import type { Feature, Geometry } from "geojson";
-import {
-  BoroughId,
-  BoundaryId,
-  BoundaryType,
-  CommitmentsTotalMin,
-  CommitmentsTotalMax,
-} from "../../utils/types";
+import { BoroughId, BoundaryId, BoundaryType } from "../../utils/types";
+import { useAppliedFilters } from "~/utils/applied-filters";
 import { env } from "~/utils/env";
 import { loader as mapPageLoader } from "~/layouts/MapPage";
 import {
@@ -45,14 +40,12 @@ export function useCapitalProjectsLayer(opts: {
   const setHoveredOverProject = opts.setHoveredOverProject;
   const { managingCode, capitalProjectId } = useParams();
   const [searchParams] = useSearchParams();
-  const managingAgency = searchParams.get("managingAgency");
-  const agencyBudget = searchParams.get("agencyBudget");
-  const commitmentsTotalMin = searchParams.get(
-    "commitmentsTotalMin",
-  ) as CommitmentsTotalMin;
-  const commitmentsTotalMax = searchParams.get(
-    "commitmentsTotalMax",
-  ) as CommitmentsTotalMax;
+  const {
+    managingAgency,
+    agencyBudget,
+    commitmentsTotalMin,
+    commitmentsTotalMax,
+  } = useAppliedFilters();
   const boundaryType = searchParams.get("boundaryType") as BoundaryType;
   const boroughId = searchParams.get("boroughId") as BoroughId;
   const boroughIds = searchParams.get("boroughIds") as BoroughId;

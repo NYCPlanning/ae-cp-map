@@ -8,17 +8,9 @@ import {
 import { AgencyDropdown, ProjectTypeDropdown } from "./DropdownControl";
 import { ProjectAmountMenu } from "./ProjectAmountMenu";
 import { ClearFilterBtn } from "./ClearFilter";
-import {
-  ManagingAgencyInitials,
-  AgencyBudgetType,
-  CommitmentsTotalMax,
-  CommitmentsTotalMin,
-  QueryParams,
-} from "../utils/types";
-import {
-  useUpdateSearchParams,
-  useDismissWelcomeAndUpdateSearchParams,
-} from "~/utils/utils";
+import { QueryParams } from "../utils/types";
+import { useAppliedFilters } from "~/utils/applied-filters";
+import { useDismissWelcomeAndUpdateSearchParams } from "~/utils/utils";
 import { Agency, AgencyBudget } from "~/gen";
 
 export const SearchByAttributeMenu = ({
@@ -28,17 +20,12 @@ export const SearchByAttributeMenu = ({
   updateFiltersAccordion,
   isLayerVisible,
 }: SearchByAttributeMenuProps) => {
-  const [searchParams] = useUpdateSearchParams();
-  const managingAgency = searchParams.get(
-    "managingAgency",
-  ) as ManagingAgencyInitials;
-  const agencyBudget = searchParams.get("agencyBudget") as AgencyBudgetType;
-  const commitmentsTotalMin = searchParams.get(
-    "commitmentsTotalMin",
-  ) as CommitmentsTotalMin;
-  const commitmentsTotalMax = searchParams.get(
-    "commitmentsTotalMax",
-  ) as CommitmentsTotalMax;
+  const {
+    managingAgency,
+    agencyBudget,
+    commitmentsTotalMin,
+    commitmentsTotalMax,
+  } = useAppliedFilters();
   const dismissWelcomeAndUpdateSearchParams =
     useDismissWelcomeAndUpdateSearchParams();
 

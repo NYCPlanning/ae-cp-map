@@ -45,7 +45,7 @@ describe("Results Panel", () => {
   const budgetRequestsResponse = createFindCommunityBoardBudgetRequests200();
   const capitalProjectsResponse = createFindCapitalProjects200();
   const facilitiesResponse = createFindFacilities200();
-  const loader = async () => {
+  const loader = vi.fn(async () => {
     return {
       agenciesResponse,
       budgetRequestsResponse,
@@ -53,7 +53,7 @@ describe("Results Panel", () => {
       facilitiesResponse,
       boroughsResponse,
     };
-  };
+  });
 
   const Stub = createRoutesStub([
     {
@@ -171,6 +171,21 @@ describe("Results Panel", () => {
     await waitFor(() =>
       expect(screen.queryByText("City Council")).not.toBeInTheDocument(),
     );
+    expect(screen.queryByText("SELECTED LOCATIONS")).not.toBeInTheDocument();
+  });
+
+  it("hides the selected locations while the results are still loading", async () => {
+    render(
+      <Stub
+        initialEntries={["/capital-projects?boundaryType=ccd&boundaryId=50"]}
+      />,
+    );
+    const closeIcon = await screen.findByLabelText("closeIcon");
+    const neverFinishes = new Promise<never>(() => null);
+    loader.mockReturnValueOnce(neverFinishes);
+
+    await userEvent.click(closeIcon);
+
     expect(screen.queryByText("SELECTED LOCATIONS")).not.toBeInTheDocument();
   });
 

@@ -1,5 +1,5 @@
 import { MVTLayer } from "@deck.gl/geo-layers";
-import { useUpdateSearchParams } from "~/utils/utils";
+import { useSearchParams } from "react-router";
 import { BoundaryType } from "~/utils/types";
 import { env } from "~/utils/env";
 
@@ -11,7 +11,7 @@ export interface CommunityDistrictProperties {
 }
 
 export function useCommunityDistrictsOutlinesLayer() {
-  const [searchParams] = useUpdateSearchParams();
+  const [searchParams] = useSearchParams();
   const boundaryType = searchParams.get("boundaryType") as BoundaryType;
 
   return new MVTLayer<CommunityDistrictProperties>({

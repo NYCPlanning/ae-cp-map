@@ -5,6 +5,7 @@ import {
   SupportingLayerSliceProps,
   HousingLayerQueryParams,
 } from "~/utils/types";
+import { useAppliedFilters } from "~/utils/applied-filters";
 import { env } from "~/utils/env";
 import { HOUSING_GROWTH_LAYERS } from "~/utils/constants";
 import { useStore } from "~/store";
@@ -55,10 +56,8 @@ export function useHousingGrowthLayer() {
       ? false
       : supportingLayersString.split(",").includes("housing");
 
-  const geographicAggregates = (searchParams.get("housingData") ||
-    "cd") as HousingLayerQueryParams["housingData"];
-  const housingRange = (searchParams.get("housingRange") ||
-    "projected") as HousingLayerQueryParams["housingRange"];
+  const { housingData: geographicAggregates, housingRange } =
+    useAppliedFilters();
   const housingGrowthLayer = HOUSING_GROWTH_LAYERS[geographicAggregates][
     housingRange
   ] as Array<SupportingLayerSliceProps>;

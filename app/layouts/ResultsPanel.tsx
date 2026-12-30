@@ -15,7 +15,6 @@ import {
   useNavigate,
   useNavigation,
   useOutletContext,
-  useSearchParams,
 } from "react-router";
 import {
   DarkableIconProps,
@@ -37,6 +36,8 @@ import {
 } from "@nycplanning/streetscape";
 import { Pagination } from "../components/Pagination";
 import { useState, useEffect } from "react";
+import { getAppliedFilters } from "~/utils/applied-filters";
+import { useLatestSearchParams } from "~/utils/utils";
 import { ContentPanelAccordion } from "../components/ContentPanelAccordion";
 import { CapitalProjectsResults } from "~/components/ResultsPanel/CapitalProjectsResults";
 import { BudgetRequestsResults } from "~/components/ResultsPanel/BudgetRequestsResults";
@@ -76,6 +77,12 @@ const tabs = [
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
+  const {
+    managingAgency,
+    agencyBudget,
+    commitmentsTotalMin,
+    commitmentsTotalMax,
+  } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
   const boroughId = url.searchParams.get("boroughId");
@@ -167,10 +174,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const cpOffset = (cpPage - 1) * itemsPerPage;
-  const managingAgency = url.searchParams.get("managingAgency");
-  const agencyBudget = url.searchParams.get("agencyBudget");
-  const commitmentsTotalMin = url.searchParams.get("commitmentsTotalMin");
-  const commitmentsTotalMax = url.searchParams.get("commitmentsTotalMax");
   const capitalProjectsPromise = findCapitalProjects(
     {
       ...(communityDistrictIds !== null && boundaryType === "cd"
@@ -344,7 +347,7 @@ export default function ResultsPanel() {
 
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const searchParams = useLatestSearchParams();
   const [tabIndex, setTabIndex] = useState(() =>
     tabs.findIndex((tab) => `/${tab.urlPath}` === pathname),
   );

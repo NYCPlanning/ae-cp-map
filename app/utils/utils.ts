@@ -2,6 +2,7 @@ import { compareAsc, format, getMonth, getYear } from "date-fns";
 import {
   useLocation,
   useNavigate,
+  useNavigation,
   useSearchParams,
   SetURLSearchParams,
 } from "react-router";
@@ -195,25 +196,42 @@ export function setNewSearchParams(
   return newSearchParams;
 }
 
+/**
+ * useLatestSearchParams reads params from the URL.
+ * "latest" is important here because we want this to update based on
+ * what the user has clicked (future location)
+ * instead of waiting for the loaders to finish and update current URL.
+ */
+export function useLatestSearchParams() {
+  const { search: currentUrlParams } = useLocation();
+  const { location: nextLocation } = useNavigation();
+  const isNavigationInProgress = nextLocation !== undefined;
+
+  return new URLSearchParams(
+    isNavigationInProgress ? nextLocation.search : currentUrlParams,
+  );
+}
+
 export function useUpdateSearchParams(): [
   URLSearchParams,
   (changes: QueryParams) => void,
   SetURLSearchParams,
 ] {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const navigate = useNavigate();
   const updateSearchParams = (changes: QueryParams) => {
     navigate({
-      search: setNewSearchParams(searchParams, changes)
+      search: setNewSearchParams(latestSearchParams, changes)
         .toString()
         .replace(/%2C/g, ","),
     });
   };
-  return [searchParams, updateSearchParams, setSearchParams];
+  return [latestSearchParams, updateSearchParams, setSearchParams];
 }
 
 export function useDismissWelcomeAndUpdateSearchParams() {
-  const [searchParams] = useSearchParams();
+  const latestSearchParams = useLatestSearchParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const dismissWelcomeAndUpdateSearchParams = (
@@ -221,7 +239,7 @@ export function useDismissWelcomeAndUpdateSearchParams() {
     changes: QueryParams,
   ) => {
     if (pathname === "/") {
-      const nextSearchParams = setNewSearchParams(searchParams, changes);
+      const nextSearchParams = setNewSearchParams(latestSearchParams, changes);
       navigate(
         {
           pathname: newPath,
@@ -231,13 +249,32 @@ export function useDismissWelcomeAndUpdateSearchParams() {
       );
     } else {
       navigate({
-        search: setNewSearchParams(searchParams, changes)
+        search: setNewSearchParams(latestSearchParams, changes)
           .toString()
           .replace(/%2C/g, ","),
       });
     }
   };
   return dismissWelcomeAndUpdateSearchParams;
+}
+
+/**
+ * Splits a comma-separated search param into a list. An empty param is an empty
+ * list. Values are strings unless parseValue turns them into something else.
+ *
+ * @example
+ * splitSearchParam("Public,Non-public"); // ["Public", "Non-public"]
+ * splitSearchParam("1,20", parseInt); // [1, 20]
+ * splitSearchParam(""); // []
+ * splitSearchParam(null); // null
+ */
+export function splitSearchParam<T = string>(
+  param: string | null,
+  parseValue = (value: string) => value as T,
+) {
+  if (param === null) return null;
+  if (param === "") return [];
+  return param.split(",").map((value) => parseValue(value));
 }
 
 export function getMapLayers(layerParams: string | null) {
