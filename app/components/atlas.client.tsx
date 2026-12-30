@@ -50,6 +50,8 @@ interface AtlasProps {
   setHoveredOverItem: (newHoveredOverItem: string | null) => void;
   clearCombobox: () => void;
   addressSearchSliderValue: number | undefined;
+  /** Set to false to turn off pan and zoom */
+  interactive?: boolean;
 }
 
 export function Atlas({
@@ -62,6 +64,7 @@ export function Atlas({
   setHoveredOverItem,
   clearCombobox,
   addressSearchSliderValue,
+  interactive = true,
 }: AtlasProps) {
   const capitalProjectsLayer = useCapitalProjectsLayer({
     visible: showCapitalProjects,
@@ -202,12 +205,13 @@ export function Atlas({
           });
         }
       }}
-      controller={true}
+      controller={interactive}
       style={{
         position: "relative",
       }}
       layers={LAYER_LIST}
       getCursor={({ isDragging, isHovering }) => {
+        if (!interactive) return "default";
         if (isDragging) {
           return "grabbing";
         }
