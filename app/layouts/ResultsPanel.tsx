@@ -87,6 +87,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     facilityTypes,
     facilityOversightAgency,
     facilityJurisdictions,
+    facilityCategoryIds,
+    facilityGroupIds,
+    facilitySubgroupIds,
   } = getAppliedFilters(url.searchParams);
 
   const boundaryType = url.searchParams.get("boundaryType");
@@ -219,9 +222,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw data("Bad Request", { status: 400 });
   }
   const facilityOffset = (facilitiesPage - 1) * itemsPerPage;
-  const facilityCategoryIds = url.searchParams.get("facilityCategoryIds");
-  const facilityGroupIds = url.searchParams.get("facilityGroupIds");
-  const facilitySubgroupIds = url.searchParams.get("facilitySubgroupIds");
   const bbl = url.searchParams.get("bbl");
   const bin = url.searchParams.get("bin");
   const facilitiesPromise = findFacilities(
@@ -244,18 +244,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       facilityJurisdictions: facilityJurisdictions ?? undefined,
       facilityOperatorTypes: facilityTypes ?? undefined,
       facilityOversightAgency: facilityOversightAgency ?? undefined,
-      facilityCategoryIds:
-        facilityCategoryIds === null
-          ? undefined
-          : facilityCategoryIds.split(",").map((item) => parseInt(item)),
-      facilityGroupIds:
-        facilityGroupIds === null
-          ? undefined
-          : facilityGroupIds.split(",").map((item) => parseInt(item)),
-      facilitySubgroupIds:
-        facilitySubgroupIds === null
-          ? undefined
-          : facilitySubgroupIds.split(",").map((item) => parseInt(item)),
+      facilityCategoryIds: facilityCategoryIds ?? undefined,
+      facilityGroupIds: facilityGroupIds ?? undefined,
+      facilitySubgroupIds: facilitySubgroupIds ?? undefined,
       bbl: bbl === null ? undefined : bbl,
       bin: bin === null ? undefined : bin,
       limit: itemsPerPage,

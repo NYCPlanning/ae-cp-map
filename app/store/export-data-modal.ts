@@ -451,9 +451,7 @@ export const createExportDataModalStore: StateCreator<ExportDataModalStore> = (
             ? undefined
             : facilityOversightAgency,
         facilityCategoryIds:
-          facilityCategoryIds === null
-            ? undefined
-            : facilityCategoryIds.split(",").map((item) => parseInt(item)),
+          splitSearchParam(facilityCategoryIds, parseInt) ?? undefined,
         facilityGroupIds:
           facilityGroupIds === null
             ? undefined

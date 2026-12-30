@@ -62,7 +62,8 @@ export function FacilityCategoryCheckboxMenu() {
                       !isSelectAllChecked,
                     );
                     dismissWelcomeAndUpdateSearchParams("/facilities", {
-                      facilityCategoryIds: null,
+                      // Unselect everything if anything is selected, or else select everything
+                      facilityCategoryIds: isSelectAllChecked ? [] : null,
                       facilityGroupIds: null,
                       facilitySubgroupIds: null,
                     });

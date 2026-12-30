@@ -301,9 +301,11 @@ export const createFacilityCategoryStore: StateCreator<
       [],
     );
 
+    const isNothingSelected = !subgroupCheckboxes.some((c) => c.checked);
     dismissWelcomeAndUpdateSearchParams("/facilities", {
       facilityCategoryIds:
-        newFacilityCategoryIds.length > 0 && newFacilityCategoryIds.length < 7
+        isNothingSelected ||
+        (newFacilityCategoryIds.length > 0 && newFacilityCategoryIds.length < 7)
           ? newFacilityCategoryIds
           : null,
       facilityGroupIds:
